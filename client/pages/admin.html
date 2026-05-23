@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Restoran Mizuka</title>
+  <link rel="icon" type="image/png" href="../public/favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Cropper.js for image cropping -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#F5F5DC',
+            brown: {
+              dark: '#4A2C1B',
+              medium: '#6B4423',
+              light: '#8B6F47'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #F5F5DC;
+    }
+
+    .stat-card {
+      background: #FFFEF0;
+      border-radius: 12px;
+      padding: 1.5rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .stat-card.red { border-left: 4px solid #DC2626; }
+    .stat-card.green { border-left: 4px solid #16A34A; }
+    .stat-card.orange { border-left: 4px solid #EA580C; }
+    .stat-card.blue { border-left: 4px solid #3B82F6; }
+
+    .tab-button {
+      padding: 0.75rem 1.5rem;
+      background: none;
+      border: none;
+      border-bottom: 3px solid transparent;
+      cursor: pointer;
+      font-weight: 600;
+      color: #4A2C1B;
+      transition: all 0.3s;
+    }
+
+    .tab-button.active {
+      color: #16A34A;
+      border-bottom-color: #16A34A;
+    }
+
+    .tab-button:hover:not(.active) {
+      color: #6B4423;
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .content-card {
+      background: #FFFEF0;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    }
+
+    .btn-toggle {
+      background: #EA580C;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+
+    .btn-toggle:hover {
+      background: #C2410C;
+    }
+
+    .btn-delete {
+      background: #DC2626;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+
+    .btn-delete:hover {
+      background: #B91C1C;
+    }
+
+    .badge-available {
+      background: #86EFAC;
+      color: #166534;
+      padding: 0.25rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .badge-unavailable {
+      background: #FCA5A5;
+      color: #991B1B;
+      padding: 0.25rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    .chart-container {
+      max-height: 300px;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Header -->
+  <header class="bg-white shadow-sm mb-8">
+    <div class="flex justify-between items-center mx-auto px-4 sm:px-6 lg:px-8 py-4 max-w-7xl">
+      <div class="flex items-center gap-3">
+        <img src="../assets/img/logo-toko.png" alt="Logo" class="w-12 h-12 object-contain">
+        <div>
+          <h1 class="font-bold text-brown-dark text-xl">RESTORAN MIZUKA</h1>
+          <p class="text-gray-600 text-sm">- Admin</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="#" class="font-semibold text-brown-dark hover:text-brown-medium">Dashboard</a>
+        <button type="button" onclick="logout()" class="font-semibold text-brown-dark hover:text-red-600">Logout</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mx-auto px-4 sm:px-6 lg:px-8 pb-12 max-w-7xl">
+    <!-- Page Title -->
+    <h2 class="mb-8 font-bold text-brown-dark text-3xl text-center">Dashboard Admin</h2>
+
+    <!-- Stats Cards -->
+    <div class="gap-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+      <div class="stat-card red">
+        <h3 id="stat-total-orders" class="mb-2 font-bold text-red-600 text-4xl">0</h3>
+        <p class="font-medium text-gray-700 text-sm">Total Pesanan Hari Ini</p>
+      </div>
+      <div class="stat-card green">
+        <h3 id="stat-revenue" class="mb-2 font-bold text-green-600 text-4xl">Rp 0</h3>
+        <p class="font-medium text-gray-700 text-sm">Pendapatan Hari Ini</p>
+      </div>
+      <div class="stat-card orange">
+        <h3 id="stat-menus" class="mb-2 font-bold text-orange-600 text-4xl">17</h3>
+        <p class="font-medium text-gray-700 text-sm">Menu Tersedia</p>
+      </div>
+      <div class="stat-card blue">
+        <h3 id="stat-users" class="mb-2 font-bold text-blue-500 text-4xl">4</h3>
+        <p class="font-medium text-gray-700 text-sm">Total Pengguna</p>
+      </div>
+    </div>
+
+    <!-- Tabs Navigation -->
+    <div class="flex gap-8 mb-8 border-gray-200 border-b-2">
+      <button type="button" class="tab-button active" data-tab="menus">Kelola Menu</button>
+      <button type="button" class="tab-button" data-tab="users">Kelola User</button>
+      <button type="button" class="tab-button" data-tab="qris">QRIS Payment</button>
+      <button type="button" class="tab-button" data-tab="reports">Laporan</button>
+    </div>
+
+    <!-- Tab: Menus -->
+    <div id="tab-menus" class="tab-content active">
+      <!-- Form Tambah Menu -->
+      <div class="mb-8 content-card">
+        <h3 class="mb-6 font-bold text-brown-dark text-xl">Tambah Menu Baru</h3>
+        <form id="menuForm" class="space-y-4">
+          <div>
+            <label class="block mb-2 font-semibold text-gray-700 text-sm">Nama Menu</label>
+            <input type="text" id="menuName" required
+              class="px-4 py-2 border-2 border-gray-300 focus:border-green-500 rounded-lg focus:outline-none w-full">
+          </div>
+          <div>
+            <label class="block mb-2 font-semibold text-gray-700 text-sm">Deskripsi</label>
+            <textarea id="menuDescription" rows="3"
+              class="px-4 py-2 border-2 border-gray-300 focus:border-green-500 rounded-lg focus:outline-none w-full"></textarea>
+          </div>
+          <div class="gap-4 grid grid-cols-2">
+            <div>
+              <label class="block mb-2 font-semibold text-gray-700 text-sm">Harga</label>
+              <input type="number" id="menuPrice" min="0" required
+                class="px-4 py-2 border-2 border-gray-300 focus:border-green-500 rounded-lg focus:outline-none w-full">
+            </div>
+            <div>
+              <label class="block mb-2 font-semibold text-gray-700 text-sm">Kategori</label>
+              <select id="menuCategory" required
+                class="px-4 py-2 border-2 border-gray-300 focus:border-green-500 rounded-lg focus:outline-none w-full">
+                <option value="">-- Pilih Kategori --</option>
+                <option value="Rice Bowl">Rice Bowl</option>
+                <option value="Burger">Burger</option>
+                <option value="Ramen">Ramen</option>
+                <option value="Yamie">Yamie</option>
+                <option value="Dimsum">Dimsum</option>
+                <option value="Snack">Snack</option>
+                <option value="Toast">Toast</option>
+                <option value="Minuman">Minuman</option>
+              </select>
+            </div>
+          </div>
+          <div id="subcategoryContainer" class="hidden">
+            <label class="block mb-2 font-semibold text-gray-700 text-sm">Sub-Kategori Minuman</label>
+            <select id="menuSubcategory"
+              class="px-4 py-2 border-2 border-gray-300 focus:border-green-500 rounded-lg focus:outline-none w-full">
+              <option value="">-- Pilih Sub-Kategori --</option>
+              <option value="Susu Murni">Susu Murni</option>
+              <option value="Milk Based">Milk Based</option>
+              <option value="Coffee">Coffee</option>
+              <option value="Tea">Tea</option>
+              <option value="Yakult">Yakult</option>
+              <option value="Boba">Boba</option>
+              <option value="Squash">Squash</option>
+            </select>
+          </div>
+          <div>
+            <label class="block mb-2 font-semibold text-gray-700 text-sm">Gambar Menu</label>
+            <input type="file" id="menuImage" accept="image/*" style="display: none;">
+            <button type="button" onclick="document.getElementById('menuImage').click()"
+              class="bg-blue-50 hover:bg-blue-100 px-4 py-3 border-2 border-blue-300 border-dashed rounded-lg w-full font-semibold text-blue-600 transition-colors">
+              📷 Pilih &amp; Crop Gambar Menu
+            </button>
+            <div id="imagePreview" class="hidden mt-3">
+              <img id="previewImg" src="" alt="Preview gambar menu" class="mx-auto rounded-lg max-h-48 object-cover">
+              <p class="mt-2 text-gray-600 text-sm text-center">✅ Gambar siap diupload</p>
+            </div>
+          </div>
+          <button type="submit"
+            class="bg-green-600 hover:bg-green-700 px-6 py-3 rounded-lg font-bold text-white transition-colors">
+            Tambah Menu
+          </button>
+        </form>
+      </div>
+
+      <!-- Daftar Menu -->
+      <div class="content-card">
+        <h3 class="mb-6 font-bold text-brown-dark text-xl">Daftar Menu</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="bg-brown-dark text-white">
+                <th class="px-4 py-3 font-bold text-left">ID</th>
+                <th class="px-4 py-3 font-bold text-left">Nama</th>
+                <th class="px-4 py-3 font-bold text-left">Kategori</th>
+                <th class="px-4 py-3 font-bold text-left">Harga</th>
+                <th class="px-4 py-3 font-bold text-left">Status</th>
+                <th class="px-4 py-3 font-bold text-left">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="menus-tbody" class="divide-y divide-gray-200">
+              <!-- Data will be loaded here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: Users -->
+    <div id="tab-users" class="tab-content">
+      <!-- Form Tambah User -->
+      <div class="mb-8 content-card">
+        <h3 class="mb-6 font-bold text-brown-dark text-xl">Tambah User Baru</h3>
+        <form id="userForm" class="space-y-4">
+          <div>
+            <label class="block mb-2 font-semibold text-gray-700 text-sm">Email</label>
+            <input type="email" id="userEmail" required
+              class="px-4 py-2 border-2 border-gray-300 focus:border-green-500 rounded-lg focus:outline-none w-full">
+          </div>
+          <div>
+            <label class="block mb-2 font-semibold text-gray-700 text-sm">Password</label>
+            <input type="password" id="userPassword" autocomplete="new-password" required
+              class="px-4 py-2 border-2 border-gray-300 focus:border-green-500 rounded-lg focus:outline-none w-full">
+          </div>
+          <div class="gap-4 grid grid-cols-2">
+            <div>
+              <label class="block mb-2 font-semibold text-gray-700 text-sm">Nama</label>
+              <input type="text" id="userName" required
+                class="px-4 py-2 border-2 border-gray-300 focus:border-green-500 rounded-lg focus:outline-none w-full">
+            </div>
+            <div>
+              <label class="block mb-2 font-semibold text-gray-700 text-sm">Role</label>
+              <select id="userRole" required
+                class="px-4 py-2 border-2 border-gray-300 focus:border-green-500 rounded-lg focus:outline-none w-full">
+                <option value="admin">Admin</option>
+                <option value="pramusaji">Pramusaji</option>
+                <option value="koki">Koki</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit"
+            class="bg-green-600 hover:bg-green-700 px-6 py-3 rounded-lg font-bold text-white transition-colors">
+            Tambah User
+          </button>
+        </form>
+      </div>
+
+      <!-- Daftar User -->
+      <div class="content-card">
+        <h3 class="mb-6 font-bold text-brown-dark text-xl">Daftar User</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="bg-brown-dark text-white">
+                <th class="px-4 py-3 font-bold text-left">ID</th>
+                <th class="px-4 py-3 font-bold text-left">Email</th>
+                <th class="px-4 py-3 font-bold text-left">Nama</th>
+                <th class="px-4 py-3 font-bold text-left">Role</th>
+                <th class="px-4 py-3 font-bold text-left">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="users-tbody" class="divide-y divide-gray-200">
+              <!-- Data will be loaded here -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab: QRIS -->
+    <div id="tab-qris" class="tab-content">
+      <div class="content-card">
+        <h3 class="mb-4 font-bold text-brown-dark text-xl">Upload QR Code QRIS</h3>
+        <p class="mb-6 text-gray-600">Upload QR Code statis untuk pembayaran QRIS. Pelanggan akan scan QR ini saat memilih metode pembayaran QRIS.</p>
+
+        <div id="current-qris" class="mb-6">
+          <h4 class="mb-3 font-bold text-gray-700">QR Code Saat Ini:</h4>
+          <div id="qris-image-container" class="inline-block bg-white p-4 border-2 border-gray-200 rounded-lg">
+            <p class="text-gray-500">Belum ada QR Code</p>
+          </div>
+        </div>
+
+        <form id="qrisForm" class="space-y-4">
+          <div>
+            <label class="block mb-2 font-semibold text-gray-700 text-sm">Upload QR Code Baru</label>
+            <input type="file" id="qrisImage" accept="image/*" required
+              class="px-4 py-2 border-2 border-gray-300 focus:border-green-500 rounded-lg focus:outline-none w-full">
+            <small class="text-gray-500">Format: JPG, PNG, WEBP (Max 5MB)</small>
+          </div>
+          <button type="submit"
+            class="bg-green-600 hover:bg-green-700 px-6 py-3 rounded-lg font-bold text-white transition-colors">
+            Upload QR Code
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Tab: Reports -->
+    <div id="tab-reports" class="tab-content">
+      <!-- Laporan Harian Card -->
+      <div class="mb-8 content-card">
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="font-bold text-green-600 text-2xl">Laporan Harian</h3>
+          <button type="button" onclick="exportToPDF()"
+            class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 shadow-md px-6 py-3 rounded-lg font-bold text-white transition-colors">
+            <span>📄</span>
+            <span>Cetak PDF</span>
+          </button>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="gap-6 grid grid-cols-1 md:grid-cols-2 mb-8">
+          <div class="bg-white shadow-sm p-6 border-2 border-gray-300 rounded-xl">
+            <p class="mb-2 font-semibold text-gray-600 text-sm">Total Pesanan Hari Ini</p>
+            <h3 id="report-orders" class="font-bold text-gray-900 text-4xl">0</h3>
+          </div>
+          <div class="bg-white shadow-sm p-6 border-2 border-gray-300 rounded-xl">
+            <p class="mb-2 font-semibold text-gray-600 text-sm">Total Pendapatan Hari Ini</p>
+            <h3 id="report-revenue" class="font-bold text-gray-900 text-4xl">Rp 0</h3>
+          </div>
+        </div>
+
+        <!-- Menu Terlaris Section -->
+        <div class="bg-white shadow-sm p-6 border-2 border-gray-300 rounded-xl">
+          <h4 class="mb-2 font-bold text-gray-800 text-lg">Menu Terlaris Hari Ini</h4>
+          <p class="mb-4 text-gray-500 text-sm">Berikut data menu penjualan hari ini</p>
+          <div id="top-menus-container"></div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="gap-6 grid grid-cols-1 lg:grid-cols-2">
+        <div class="bg-white shadow-md p-6 border-2 border-gray-300 rounded-xl">
+          <h3 class="mb-6 font-bold text-green-600 text-xl">Grafik Penjualan Harian</h3>
+          <div class="bg-gray-50 p-4 rounded-lg">
+            <canvas id="salesChart" class="chart-container"></canvas>
+          </div>
+        </div>
+        <div class="bg-white shadow-md p-6 border-2 border-gray-300 rounded-xl">
+          <h3 class="mb-6 font-bold text-green-600 text-xl">Grafik Menu Terlaris</h3>
+          <div class="bg-gray-50 p-4 rounded-lg">
+            <canvas id="menuChart" class="chart-container"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../components/modal.js"></script>
+  <script src="../assets/js/config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+  <script>
+    // Auth Check
+    const user = AuthStorage.getUser();
+    if (!user || user.role !== 'admin') {
+      window.location.href = 'login.html';
+    }
+
+    // Logout
+    function logout() {
+      showCustomConfirm('Yakin ingin logout?', 'Konfirmasi Logout', () => {
+        // Clear all auth data
+        localStorage.removeItem('user');
+        localStorage.removeItem('token');
+        localStorage.removeItem('auth_token');
+        // Redirect to login
+        window.location.href = 'login.html';
+      });
+    }
+
+    // Tab Switching
+    function switchTab(tabName, buttonElement) {
+      console.log('switchTab called:', tabName, buttonElement);
+      document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+
+      if (buttonElement) {
+        buttonElement.classList.add('active');
+      }
+      const tabElement = document.getElementById(`tab-${tabName}`);
+      console.log('Tab element:', tabElement);
+      if (tabElement) {
+        tabElement.classList.add('active');
+      }
+
+      if (tabName === 'menus') loadMenus();
+      if (tabName === 'users') loadUsers();
+      if (tabName === 'qris') loadQRIS();
+      if (tabName === 'reports') loadReports();
+    }
+
+    // Setup tab click handlers
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('DOMContentLoaded fired');
+      const tabButtons = document.querySelectorAll('.tab-button');
+      console.log('Found tab buttons:', tabButtons.length);
+      tabButtons.forEach(button => {
+        console.log('Adding listener to button:', button.getAttribute('data-tab'));
+        button.addEventListener('click', function() {
+          const tabName = this.getAttribute('data-tab');
+          console.log('Tab button clicked:', tabName);
+          switchTab(tabName, this);
+        });
+      });
+
+      // Handle category change to show/hide subcategory
+      const categorySelect = document.getElementById('menuCategory');
+      const subcategoryContainer = document.getElementById('subcategoryContainer');
+      const subcategorySelect = document.getElementById('menuSubcategory');
+
+      categorySelect.addEventListener('change', function() {
+        if (this.value === 'Minuman') {
+          subcategoryContainer.classList.remove('hidden');
+          subcategorySelect.required = true;
+        } else {
+          subcategoryContainer.classList.add('hidden');
+          subcategorySelect.required = false;
+          subcategorySelect.value = '';
+        }
+      });
+    });
+
+    // Load Dashboard Stats
+    async function loadDashboardStats() {
+      try {
+        const [reportsRes, menusRes, usersRes] = await Promise.all([
+          apiRequest(API_ENDPOINTS.ADMIN_REPORTS),
+          apiRequest(API_ENDPOINTS.ADMIN_MENUS),
+          apiRequest(API_ENDPOINTS.ADMIN_USERS)
+        ]);
+
+        const reports = await reportsRes.json();
+        const menus = await menusRes.json();
+        const users = await usersRes.json();
+
+        if (reports.success) {
+          document.getElementById('stat-total-orders').textContent = reports.data.total_orders || 0;
+          document.getElementById('stat-revenue').textContent = formatCurrency(reports.data.total_revenue || 0);
+        }
+
+        if (menus.success) {
+          const availableMenus = menus.data.filter(m => m.is_available).length;
+          document.getElementById('stat-menus').textContent = availableMenus;
+        }
+
+        if (users.success) {
+          document.getElementById('stat-users').textContent = users.data.length;
+        }
+      } catch (error) {
+        console.error('Error loading stats:', error);
+      }
+    }
+
+    // Menu Management
+    document.getElementById('menuForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData();
+      formData.append('name', document.getElementById('menuName').value);
+      formData.append('description', document.getElementById('menuDescription').value);
+      formData.append('price', document.getElementById('menuPrice').value);
+      formData.append('category', document.getElementById('menuCategory').value);
+      
+      // Add subcategory if it's a drink
+      const subcategory = document.getElementById('menuSubcategory').value;
+      if (subcategory) {
+        formData.append('subcategory', subcategory);
+      }
+
+      // Use cropped image if available, otherwise use original file
+      if (croppedBlob) {
+        formData.append('image', croppedBlob, 'menu-image.webp');
+      } else {
+        const imageFile = document.getElementById('menuImage').files[0];
+        if (imageFile) {
+          formData.append('image', imageFile);
+        }
+      }
+
+      try {
+        const response = await apiRequest(API_ENDPOINTS.ADMIN_MENUS, {
+          method: 'POST',
+          body: formData
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          showCustomAlert('Menu berhasil ditambahkan', 'success');
+          document.getElementById('menuForm').reset();
+          document.getElementById('imagePreview').classList.add('hidden');
+          document.getElementById('subcategoryContainer').classList.add('hidden');
+          croppedBlob = null; // Reset cropped blob
+          loadDashboardStats();
+          loadMenus();
+        } else {
+          showCustomAlert(result.message, 'error');
+        }
+      } catch (error) {
+        showCustomAlert('Gagal menambahkan menu', 'error');
+      }
+    });
+
+    async function loadMenus() {
+      console.log('loadMenus called');
+      try {
+        console.log('Fetching menus from:', API_ENDPOINTS.ADMIN_MENUS);
+        const response = await apiRequest(API_ENDPOINTS.ADMIN_MENUS);
+        console.log('Response:', response);
+        const result = await response.json();
+        console.log('Result:', result);
+
+        if (result.success) {
+          console.log('Menus data:', result.data);
+          displayMenus(result.data);
+        } else {
+          console.error('Failed to load menus:', result.message);
+          showCustomAlert(result.message || 'Gagal memuat menu', 'error');
+        }
+      } catch (error) {
+        console.error('Error loading menus:', error);
+        showCustomAlert('Gagal memuat menu', 'error');
+      }
+    }
+
+    function displayMenus(menus) {
+      console.log('displayMenus called with:', menus);
+      const tbody = document.getElementById('menus-tbody');
+      console.log('tbody element:', tbody);
+
+      if (!tbody) {
+        console.error('menus-tbody element not found!');
+        return;
+      }
+
+      if (menus.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-4 text-gray-500 text-center">Belum ada menu</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = '';
+      menus.forEach((menu, index) => {
+        const tr = document.createElement('tr');
+        tr.className = index % 2 === 0 ? 'bg-white' : 'bg-gray-50';
+        
+        // Display category with subcategory if available
+        const categoryDisplay = menu.subcategory 
+          ? `${menu.category} - ${menu.subcategory}` 
+          : menu.category;
+        
+        tr.innerHTML = `
+          <td class="px-4 py-3">${String(menu.id).padStart(2, '0')}</td>
+          <td class="px-4 py-3 font-semibold">${menu.name}</td>
+          <td class="px-4 py-3">${categoryDisplay}</td>
+          <td class="px-4 py-3">${formatCurrency(menu.price)}</td>
+          <td class="px-4 py-3">
+            <span class="${menu.is_available ? 'badge-available' : 'badge-unavailable'}">
+              ${menu.is_available ? 'Tersedia' : 'Tidak Tersedia'}
+            </span>
+          </td>
+          <td class="px-4 py-3">
+            <button class="mr-2 btn-toggle" onclick="toggleMenuAvailability(${menu.id})">Toggle</button>
+            <button class="btn-delete" onclick="deleteMenu(${menu.id})">Hapus</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function toggleMenuAvailability(menuId) {
+      try {
+        const response = await apiRequest(`${API_ENDPOINTS.ADMIN_MENUS}/${menuId}/toggle`, {
+          method: 'PATCH'
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          showCustomAlert('Status menu berhasil diubah', 'success');
+          loadDashboardStats();
+          loadMenus();
+        }
+      } catch (error) {
+        showCustomAlert('Gagal mengubah status menu', 'error');
+      }
+    }
+
+    async function deleteMenu(menuId) {
+      showCustomConfirm('Hapus menu ini?', 'Konfirmasi Hapus', async () => {
+        try {
+          // Try normal delete first
+          let response = await apiRequest(`${API_ENDPOINTS.ADMIN_MENUS}/${menuId}`, {
+            method: 'DELETE'
+          });
+
+          let result = await response.json();
+
+          // If failed because menu was ordered, ask for force delete
+          if (!result.success && result.message.includes('sudah pernah dipesan')) {
+            showCustomConfirm(
+              'Menu ini sudah pernah dipesan. Yakin ingin FORCE DELETE? Data order history akan tetap ada tapi menu akan dihapus permanent.',
+              '⚠️ Force Delete',
+              async () => {
+                try {
+                  // Force delete with query parameter
+                  response = await apiRequest(`${API_ENDPOINTS.ADMIN_MENUS}/${menuId}?force=true`, {
+                    method: 'DELETE'
+                  });
+
+                  result = await response.json();
+
+                  if (result.success) {
+                    showCustomAlert('Menu berhasil dihapus (force delete)', 'success');
+                    loadDashboardStats();
+                    loadMenus();
+                  } else {
+                    showCustomAlert(result.message || 'Gagal menghapus menu', 'error');
+                  }
+                } catch (error) {
+                  showCustomAlert('Gagal menghapus menu', 'error');
+                }
+              }
+            );
+            return;
+          }
+
+          if (result.success) {
+            showCustomAlert('Menu berhasil dihapus', 'success');
+            loadDashboardStats();
+            loadMenus();
+          } else {
+            showCustomAlert(result.message || 'Gagal menghapus menu', 'error');
+          }
+        } catch (error) {
+          showCustomAlert('Gagal menghapus menu', 'error');
+        }
+      });
+    }
+
+    // User Management
+    document.getElementById('userForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const userData = {
+        email: document.getElementById('userEmail').value,
+        password: document.getElementById('userPassword').value,
+        name: document.getElementById('userName').value,
+        role: document.getElementById('userRole').value
+      };
+
+      try {
+        const response = await apiRequest(API_ENDPOINTS.ADMIN_USERS, {
+          method: 'POST',
+          body: JSON.stringify(userData)
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          showCustomAlert('User berhasil ditambahkan', 'success');
+          document.getElementById('userForm').reset();
+          loadDashboardStats();
+          loadUsers();
+        } else {
+          showCustomAlert(result.message, 'error');
+        }
+      } catch (error) {
+        showCustomAlert('Gagal menambahkan user', 'error');
+      }
+    });
+
+    async function loadUsers() {
+      try {
+        const response = await apiRequest(API_ENDPOINTS.ADMIN_USERS);
+        const result = await response.json();
+
+        if (result.success) {
+          displayUsers(result.data);
+        }
+      } catch (error) {
+        showCustomAlert('Gagal memuat user', 'error');
+      }
+    }
+
+    function displayUsers(users) {
+      const tbody = document.getElementById('users-tbody');
+
+      tbody.innerHTML = '';
+      users.forEach((u, index) => {
+        const tr = document.createElement('tr');
+        tr.className = index % 2 === 0 ? 'bg-white' : 'bg-gray-50';
+        tr.innerHTML = `
+          <td class="px-4 py-3">${u.id}</td>
+          <td class="px-4 py-3">${u.email}</td>
+          <td class="px-4 py-3 font-semibold">${u.name}</td>
+          <td class="px-4 py-3">
+            <span class="badge-available">${u.role}</span>
+          </td>
+          <td class="px-4 py-3">
+            <button class="btn-delete" onclick="deleteUser(${u.id})" ${u.id === user.id ? 'disabled' : ''}>Hapus</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function deleteUser(userId) {
+      showCustomConfirm('Hapus user ini?', 'Konfirmasi Hapus', async () => {
+        try {
+          const response = await apiRequest(`${API_ENDPOINTS.ADMIN_USERS}/${userId}`, {
+            method: 'DELETE'
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            showCustomAlert('User berhasil dihapus', 'success');
+            loadDashboardStats();
+            loadUsers();
+          }
+        } catch (error) {
+          showCustomAlert('Gagal menghapus user', 'error');
+        }
+      });
+    }
+
+    // QRIS Management
+    async function loadQRIS() {
+      try {
+        const response = await apiRequest(API_ENDPOINTS.PUBLIC_QRIS);
+        const result = await response.json();
+
+        const container = document.getElementById('qris-image-container');
+        if (result.success && result.data && result.data.qris_image) {
+          const imageUrl = result.data.qris_image.startsWith('http')
+            ? result.data.qris_image
+            : `${STATIC_BASE_URL}${result.data.qris_image}`;
+          container.innerHTML = `<img src="${imageUrl}" alt="QRIS" class="rounded-lg max-w-xs">`;
+        } else {
+          container.innerHTML = '<p class="text-gray-500">Belum ada QR Code</p>';
+        }
+      } catch (error) {
+        console.error('Error loading QRIS:', error);
+      }
+    }
+
+    document.getElementById('qrisForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData();
+      const imageFile = document.getElementById('qrisImage').files[0];
+
+      if (!imageFile) {
+        showCustomAlert('Pilih file QR Code', 'warning');
+        return;
+      }
+
+      formData.append('qris_image', imageFile);
+
+      try {
+        const response = await apiRequest(API_ENDPOINTS.ADMIN_QRIS, {
+          method: 'POST',
+          body: formData
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          showCustomAlert('QR Code berhasil diupload', 'success');
+          document.getElementById('qrisForm').reset();
+          loadQRIS();
+        } else {
+          showCustomAlert(result.message, 'error');
+        }
+      } catch (error) {
+        showCustomAlert('Gagal upload QR Code', 'error');
+      }
+    });
+
+    // Reports
+    let salesChart = null;
+    let menuChart = null;
+
+    async function loadReports() {
+      try {
+        const response = await apiRequest(API_ENDPOINTS.ADMIN_REPORTS);
+        const result = await response.json();
+
+        if (result.success) {
+          displayReports(result.data);
+        }
+      } catch (error) {
+        showCustomAlert('Gagal memuat laporan', 'error');
+      }
+    }
+
+    function displayReports(data) {
+      document.getElementById('report-orders').textContent = data.total_orders || 0;
+      document.getElementById('report-revenue').textContent = formatCurrency(data.total_revenue || 0);
+
+      const container = document.getElementById('top-menus-container');
+
+      if (data.top_menus && data.top_menus.length > 0) {
+        let html = '<div class="overflow-x-auto"><table class="w-full border-collapse">';
+        html += '<thead><tr class="bg-gray-100 border-gray-300 border-b-2">';
+        html += '<th class="px-4 py-3 font-bold text-gray-700 text-left">Menu</th>';
+        html += '<th class="px-4 py-3 font-bold text-gray-700 text-left">Terjual</th>';
+        html += '</tr></thead><tbody>';
+        data.top_menus.forEach((menu, index) => {
+          html += `<tr class="${index % 2 === 0 ? 'bg-white' : 'bg-gray-50'} border-b border-gray-200">`;
+          html += `<td class="px-4 py-3 font-medium text-gray-800">${menu.menu_name}</td>`;
+          html += `<td class="px-4 py-3 font-semibold text-green-600">${menu.total_sold}</td>`;
+          html += '</tr>';
+        });
+        html += '</tbody></table></div>';
+        container.innerHTML = html;
+      } else {
+        container.innerHTML = '<p class="py-4 text-gray-500 text-center">Belum ada data penjualan hari ini</p>';
+      }
+
+      renderCharts(data);
+    }
+
+    function renderCharts(data) {
+      if (salesChart) salesChart.destroy();
+      if (menuChart) menuChart.destroy();
+
+      // Sales Chart (Line Chart)
+      const salesCtx = document.getElementById('salesChart').getContext('2d');
+      const hours = Array.from({length: 24}, (_, i) => i);
+      const hourLabels = hours.map(h => `${h.toString().padStart(2, '0')}:00`);
+      const hourlyData = new Array(24).fill(0);
+
+      if (data.hourly_orders) {
+        data.hourly_orders.forEach(item => {
+          hourlyData[item.hour] = item.order_count;
+        });
+      }
+
+      salesChart = new Chart(salesCtx, {
+        type: 'line',
+        data: {
+          labels: hourLabels,
+          datasets: [{
+            label: 'Pesanan per Jam',
+            data: hourlyData,
+            borderColor: '#16A34A',
+            backgroundColor: 'rgba(22, 163, 74, 0.2)',
+            borderWidth: 3,
+            tension: 0.4,
+            fill: true,
+            pointRadius: 4,
+            pointBackgroundColor: '#16A34A',
+            pointBorderColor: '#fff',
+            pointBorderWidth: 2,
+            pointHoverRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top',
+              labels: {
+                font: { size: 12, weight: 'bold' },
+                color: '#374151',
+                padding: 15
+              }
+            },
+            tooltip: {
+              backgroundColor: 'rgba(0, 0, 0, 0.8)',
+              padding: 12,
+              titleFont: { size: 14, weight: 'bold' },
+              bodyFont: { size: 13 },
+              cornerRadius: 8
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              ticks: {
+                stepSize: 1,
+                font: { size: 11 },
+                color: '#6B7280'
+              },
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)'
+              }
+            },
+            x: {
+              ticks: {
+                font: { size: 10 },
+                color: '#6B7280',
+                maxRotation: 45,
+                minRotation: 45
+              },
+              grid: {
+                display: false
+              }
+            }
+          }
+        }
+      });
+
+      // Menu Chart (Bar Chart)
+      if (data.top_menus && data.top_menus.length > 0) {
+        const menuCtx = document.getElementById('menuChart').getContext('2d');
+        const topMenus = data.top_menus.slice(0, 5);
+
+        menuChart = new Chart(menuCtx, {
+          type: 'bar',
+          data: {
+            labels: topMenus.map(m => m.menu_name),
+            datasets: [{
+              label: 'Terjual',
+              data: topMenus.map(m => m.total_sold),
+              backgroundColor: [
+                'rgba(22, 163, 74, 0.8)',
+                'rgba(59, 130, 246, 0.8)',
+                'rgba(245, 158, 11, 0.8)',
+                'rgba(234, 88, 12, 0.8)',
+                'rgba(220, 38, 38, 0.8)'
+              ],
+              borderColor: [
+                '#16A34A',
+                '#3B82F6',
+                '#F59E0B',
+                '#EA580C',
+                '#DC2626'
+              ],
+              borderWidth: 2,
+              borderRadius: 8,
+              barThickness: 50
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+              legend: {
+                display: false
+              },
+              tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                padding: 12,
+                titleFont: { size: 14, weight: 'bold' },
+                bodyFont: { size: 13 },
+                cornerRadius: 8
+              }
+            },
+            scales: {
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  stepSize: 1,
+                  font: { size: 11 },
+                  color: '#6B7280'
+                },
+                grid: {
+                  color: 'rgba(0, 0, 0, 0.05)'
+                }
+              },
+              x: {
+                ticks: {
+                  font: { size: 11, weight: 'bold' },
+                  color: '#374151'
+                },
+                grid: {
+                  display: false
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    async function exportToPDF() {
+      try {
+        const response = await apiRequest(API_ENDPOINTS.ADMIN_REPORTS);
+        const result = await response.json();
+
+        if (!result.success) {
+          showCustomAlert('Gagal memuat data laporan', 'error');
+          return;
+        }
+
+        const data = result.data;
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        doc.setFontSize(18);
+        doc.text('Restoran Mizuka', 105, 15, { align: 'center' });
+        doc.setFontSize(14);
+        doc.text('Laporan Harian', 105, 25, { align: 'center' });
+        doc.setFontSize(10);
+        const today = new Date().toLocaleDateString('id-ID');
+        doc.text(today, 105, 32, { align: 'center' });
+
+        doc.autoTable({
+          startY: 45,
+          head: [['Keterangan', 'Nilai']],
+          body: [
+            ['Total Pesanan', (data.total_orders || 0).toString()],
+            ['Total Pendapatan', formatCurrency(data.total_revenue || 0)]
+          ]
+        });
+
+        if (data.top_menus && data.top_menus.length > 0) {
+          doc.autoTable({
+            startY: doc.lastAutoTable.finalY + 10,
+            head: [['Menu', 'Terjual']],
+            body: data.top_menus.map(m => [m.menu_name, m.total_sold.toString()])
+          });
+        }
+
+        doc.save(`laporan-${new Date().toISOString().split('T')[0]}.pdf`);
+        showCustomAlert('PDF berhasil diunduh', 'success');
+      } catch (error) {
+        showCustomAlert('Gagal export PDF', 'error');
+      }
+    }
+
+    // Initialize
+    console.log('Admin page loaded');
+    console.log('API_ENDPOINTS:', API_ENDPOINTS);
+    console.log('User:', user);
+    loadDashboardStats();
+    loadMenus();
+  </script>
+
+  <!-- Image Cropper Modal -->
+  <div id="cropperModal" class="hidden z-50 fixed inset-0 flex justify-center items-center bg-black bg-opacity-75 p-4">
+    <div class="bg-white shadow-2xl p-6 rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-brown-dark text-xl">✂️ Crop Gambar Menu</h3>
+        <button type="button" onclick="closeCropperModal()" class="hover:bg-gray-100 p-2 rounded-full text-gray-500 text-2xl transition-colors">&times;</button>
+      </div>
+
+      <div class="mb-4">
+        <div class="bg-gray-100 rounded-lg max-h-[500px] overflow-hidden">
+          <img id="cropperImage" src="" alt="Gambar untuk di-crop" class="block mx-auto max-w-full">
+        </div>
+      </div>
+
+      <div class="mb-4 text-gray-600 text-sm text-center">
+        <p>💡 <strong>Tips:</strong> Drag untuk reposition, scroll untuk zoom, aspect ratio 4:3 (landscape)</p>
+      </div>
+
+      <div class="flex gap-3">
+        <button type="button" onclick="closeCropperModal()" class="flex-1 bg-gray-200 hover:bg-gray-300 px-6 py-3 rounded-lg font-bold text-gray-700 transition-colors">
+          Batal
+        </button>
+        <button type="button" onclick="cropAndSave()" class="flex-1 bg-green-600 hover:bg-green-700 px-6 py-3 rounded-lg font-bold text-white transition-colors">
+          ✅ Crop &amp; Gunakan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let cropper = null;
+    let croppedBlob = null;
+
+    // Handle file input change
+    document.getElementById('menuImage').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        showCustomAlert('File harus berupa gambar!', 'error');
+        return;
+      }
+
+      // Validate file size (max 10MB)
+      if (file.size > 10 * 1024 * 1024) {
+        showCustomAlert('Ukuran file maksimal 10MB!', 'error');
+        return;
+      }
+
+      // Read file and show cropper
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        const img = document.getElementById('cropperImage');
+        img.src = event.target.result;
+
+        // Show modal
+        document.getElementById('cropperModal').classList.remove('hidden');
+
+        // Destroy previous cropper if exists
+        if (cropper) {
+          cropper.destroy();
+        }
+
+        // Initialize cropper with 4:3 aspect ratio
+        cropper = new Cropper(img, {
+          aspectRatio: 4 / 3, // Landscape ratio for menu images
+          viewMode: 2,
+          dragMode: 'move',
+          autoCropArea: 1,
+          restore: false,
+          guides: true,
+          center: true,
+          highlight: false,
+          cropBoxMovable: true,
+          cropBoxResizable: true,
+          toggleDragModeOnDblclick: false,
+          minContainerWidth: 200,
+          minContainerHeight: 150
+        });
+      };
+      reader.readAsDataURL(file);
+    });
+
+    function closeCropperModal() {
+      document.getElementById('cropperModal').classList.add('hidden');
+      if (cropper) {
+        cropper.destroy();
+        cropper = null;
+      }
+      // Reset file input
+      document.getElementById('menuImage').value = '';
+      croppedBlob = null;
+    }
+
+    function cropAndSave() {
+      if (!cropper) return;
+
+      // Get cropped canvas
+      const canvas = cropper.getCroppedCanvas({
+        maxWidth: 1200, // Max width for web optimization
+        maxHeight: 900, // Max height (4:3 ratio)
+        fillColor: '#fff',
+        imageSmoothingEnabled: true,
+        imageSmoothingQuality: 'high'
+      });
+
+      // Convert canvas to blob (high quality)
+      canvas.toBlob(function(blob) {
+        croppedBlob = blob;
+
+        // Show preview
+        const previewImg = document.getElementById('previewImg');
+        previewImg.src = canvas.toDataURL('image/webp', 0.95);
+        document.getElementById('imagePreview').classList.remove('hidden');
+
+        // Close modal
+        closeCropperModal();
+
+        showCustomAlert('Gambar berhasil di-crop! Siap diupload.', 'success');
+      }, 'image/webp', 0.95); // High quality WebP
+    }
+  </script>
+</body>
+</html>

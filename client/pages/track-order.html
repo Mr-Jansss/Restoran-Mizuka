@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lacak Pesanan - Restoran Mizuka</title>
+  <link rel="icon" type="image/png" href="../public/favicon.png">
+  <link rel="preload" href="../assets/css/style.css" as="style">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mizuka: {
+              dark: '#2E1A11',
+              medium: '#4A2C1B',
+              light: '#FAF5EE',
+              cream: '#F4ECE1',
+              gold: '#DDAF26',
+              accent: '#F5B01E',
+              yellow: '#F9D057',
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            outfit: ['Outfit', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body class="bg-[#FAF5EE] min-h-screen font-sans text-[#2E1A11]">
+  <div id="navbar"></div>
+  
+  <div class="mx-auto px-4 py-12 max-w-xl">
+    <div class="mb-8 text-center">
+      <h1 class="inline-block relative font-outfit font-extrabold text-[#2E1A11] text-2xl sm:text-3xl uppercase tracking-wide">
+        Lacak Pesanan
+        <span class="-bottom-2 left-1/2 absolute bg-[#DDAF26] w-12 h-0.5 -translate-x-1/2"></span>
+      </h1>
+    </div>
+    
+    <!-- Token Search Card -->
+    <div class="space-y-6 bg-white shadow-md p-6 sm:p-8 border border-[#4A2C1B]/10 rounded-3xl text-center">
+      <div class="space-y-2">
+        <label for="orderToken" class="block font-outfit font-bold text-[#2E1A11]/60 text-xs uppercase tracking-wider">
+          Masukan Kode Pesanan
+        </label>
+        <!-- Custom styled input with pre-filled state -->
+        <input 
+          type="text" 
+          id="orderToken" 
+          class="bg-white shadow-inner py-4 pl-[0.6rem] border-[#4A2C1B] border-2 focus:border-[#DDAF26] rounded-2xl focus:outline-none focus:ring-[#DDAF26]/20 focus:ring-2 w-full max-w-[280px] font-outfit font-extrabold text-[#2E1A11] text-3xl text-center uppercase tracking-[0.3rem] transition-all duration-300" 
+          maxlength="10" 
+          placeholder="A12"
+        >
+      </div>
+      
+      <button 
+        type="button" 
+        class="bg-[#F9D057] hover:bg-[#F5B01E] active:bg-[#DDAF26] shadow hover:shadow-md py-4 border-[#DDAF26] border-b-2 rounded-xl w-full max-w-[280px] font-outfit font-extrabold text-[#2E1A11] text-xs uppercase tracking-wider transition-all duration-300 cursor-pointer" 
+        onclick="trackOrder()"
+      >
+        Lacak Pesanan
+      </button>
+    </div>
+    
+    <!-- Real-time Status Card -->
+    <div id="order-status" class="hidden mt-8">
+      <div class="space-y-8 bg-white shadow-lg p-6 sm:p-8 border border-[#4A2C1B]/10 rounded-3xl">
+        <h2 id="order-header" class="pb-4 border-[#4A2C1B]/10 border-b font-outfit font-extrabold text-[#2E1A11] text-lg text-center uppercase tracking-wide">
+          Pesanan #11 - Meja 1
+        </h2>
+        
+        <!-- Stepper Component -->
+        <div class="space-y-3.5" id="progress-steps"></div>
+        
+        <!-- Order Detail Card -->
+        <div class="space-y-4 pt-6 border-[#4A2C1B]/10 border-t" id="order-details"></div>
+      </div>
+    </div>
+    
+    <!-- Error View -->
+    <div id="error-message" class="hidden bg-red-50 shadow-sm mt-8 p-4 border-red-600 border-l-4 rounded-2xl">
+      <div class="flex items-center gap-3">
+        <span class="text-lg">⚠️</span>
+        <p id="error-text" class="font-sans font-semibold text-red-900 text-xs"></p>
+      </div>
+    </div>
+  </div>
+  
+  <div id="footer"></div>
+  
+  <script src="../components/navbar.js"></script>
+  <script src="../components/footer.js"></script>
+  <script src="../assets/js/config.js"></script>
+  <script>
+    renderNavbar('public');
+    renderFooter();
+    
+    let currentOrder = null;
+    let pollingInterval = null;
+    let lastStatus = null;
+    
+    // Check URL parameters for auto tracking
+    document.addEventListener('DOMContentLoaded', () => {
+      const urlParams = new URLSearchParams(window.location.search);
+      const tokenParam = urlParams.get('token');
+      if (tokenParam) {
+        document.getElementById('orderToken').value = tokenParam;
+        trackOrder();
+      }
+    });
+    
+    async function trackOrder() {
+      const token = document.getElementById('orderToken').value.trim().toUpperCase();
+      
+      if (!token || token.length < 2) {
+        showError('Kode pesanan tidak valid!');
+        return;
+      }
+      
+      try {
+        const response = await fetch(`${API_ENDPOINTS.PUBLIC_ORDERS}/track/${token}`);
+        const result = await response.json();
+        
+        if (result.success) {
+          currentOrder = result.data;
+          lastStatus = currentOrder.status;
+          displayOrderStatus(currentOrder);
+          hideError();
+          
+          if (pollingInterval) clearInterval(pollingInterval);
+          pollingInterval = setInterval(() => checkStatusUpdate(token), 10000);
+        } else {
+          showError(result.message || 'Pesanan tidak ditemukan');
+        }
+      } catch (error) {
+        showError('Gagal melacak pesanan. Pastikan kode benar!');
+      }
+    }
+    
+    async function checkStatusUpdate(token) {
+      try {
+        const response = await fetch(`${API_ENDPOINTS.PUBLIC_ORDERS}/track/${token}`);
+        const result = await response.json();
+        
+        if (result.success) {
+          const newStatus = result.data.status;
+          if (newStatus !== lastStatus) {
+            lastStatus = newStatus;
+            currentOrder = result.data;
+            displayOrderStatus(currentOrder);
+          }
+        }
+      } catch (error) {
+        console.error('Polling error:', error);
+      }
+    }
+    
+    function displayOrderStatus(order) {
+      document.getElementById('order-status').classList.remove('hidden');
+      document.getElementById('order-header').textContent = `Pesanan #${order.id} - Meja ${order.table_number}`;
+      
+      // visual stepper timeline definitions matching blueprint exactly
+      const steps = [
+        { status: 'baru', title: 'Pesanan Diterima', desc: 'Pesanan Anda telah masuk dan sistem' },
+        { status: 'dikonfirmasi', title: 'Dikonfirmasi Pramusaji', desc: 'Pesanan dikonfirmasi dan dikirim ke dapur' },
+        { status: 'dimasak', title: 'Sedang Dimasak', desc: 'Pesanan dikonfirmasi dan dikirim ke dapur' },
+        { status: 'siap', title: 'Siap Disajikan', desc: 'Pesanan dikonfirmasi dan dikirim ke dapur' }
+      ];
+      
+      const statusOrder = ['baru', 'dikonfirmasi', 'dimasak', 'siap'];
+      const currentIndex = statusOrder.indexOf(order.status);
+      
+      let stepsHtml = '';
+      steps.forEach((step, index) => {
+        let cardBg = '';
+        let textTitle = '';
+        let textDesc = '';
+        
+        // Dynamic database state rendering
+        if (index < currentIndex) {
+          cardBg = 'bg-[#16A34A] text-white';
+          textTitle = 'text-white';
+          textDesc = 'text-white/80';
+        } else if (index === currentIndex) {
+          cardBg = 'bg-[#82C384] text-white';
+          textTitle = 'text-[#2E1A11]';
+          textDesc = 'text-[#2E1A11]/70';
+        } else {
+          cardBg = 'bg-[#F4ECE1] text-[#2E1A11] opacity-60';
+          textTitle = 'text-[#2E1A11]';
+          textDesc = 'text-[#2E1A11]/60';
+        }
+        
+        stepsHtml += `
+          <div class="flex flex-col p-4 rounded-2xl shadow-sm transition-all duration-300 ${cardBg}">
+            <h3 class="font-outfit font-extrabold text-sm uppercase tracking-wide ${textTitle}">${step.title}</h3>
+            <p class="font-sans text-[11px] font-semibold mt-1.5 leading-relaxed ${textDesc}">${step.desc}</p>
+          </div>
+        `;
+      });
+      
+      document.getElementById('progress-steps').innerHTML = stepsHtml;
+      
+      // Detail list
+      let itemsHtml = '<div class="space-y-3">';
+      order.items.forEach(item => {
+        itemsHtml += `
+          <div class="flex justify-between items-center font-semibold text-[#2E1A11]/80 text-xs">
+            <span>${item.menu_name} x ${item.quantity}</span>
+            <span>(${formatCurrency(item.subtotal / item.quantity)})</span>
+          </div>
+        `;
+      });
+      itemsHtml += '</div>';
+      
+      // Timestamp presentation
+      const dateText = formatDate(order.created_at);
+      
+      document.getElementById('order-details').innerHTML = `
+        <h3 class="mb-3 font-outfit font-extrabold text-[#2E1A11]/50 text-xs uppercase tracking-wider">Detail Pesanan</h3>
+        ${itemsHtml}
+        
+        <!-- Orange Total Accent Row -->
+        <div class="flex justify-center items-center pt-6 border-[#4A2C1B]/10 border-t">
+          <h2 class="font-outfit font-black text-[#EE7D28] text-2xl uppercase tracking-wide">
+            Total : ${formatCurrency(order.total_price)}
+          </h2>
+        </div>
+        
+        <p class="pt-4 font-outfit font-bold text-[#2E1A11]/40 text-[10px] text-center uppercase tracking-widest">
+          Waktu Pesan &nbsp; ${dateText}
+        </p>
+      `;
+    }
+    
+    function showError(message) {
+      document.getElementById('error-text').textContent = message;
+      document.getElementById('error-message').classList.remove('hidden');
+      document.getElementById('order-status').classList.add('hidden');
+    }
+    
+    function hideError() {
+      document.getElementById('error-message').classList.add('hidden');
+    }
+    
+    // Bind enter key
+    document.getElementById('orderToken').addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') trackOrder();
+    });
+    
+    window.addEventListener('beforeunload', () => {
+      if (pollingInterval) clearInterval(pollingInterval);
+    });
+  </script>
+</body>
+</html>

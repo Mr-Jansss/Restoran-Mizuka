@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pramusaji - Restoran Mizuka</title>
+  <link rel="icon" type="image/png" href="../public/favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #F5EFE6;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .stat-card {
+      border-left: 6px solid;
+      background: linear-gradient(135deg, #FFFEF9 0%, #F9F6F0 100%);
+    }
+    .stat-card-red { border-left-color: #DC2626; }
+    .stat-card-blue { border-left-color: #3B82F6; }
+    .stat-card-orange { border-left-color: #F59E0B; }
+    .stat-card-green { border-left-color: #16A34A; }
+    .tab-btn {
+      color: #4A2C1B;
+      border-bottom: 3px solid transparent;
+    }
+    .tab-btn.active {
+      color: #16A34A;
+      border-bottom-color: #16A34A;
+    }
+    .tab-btn:hover {
+      color: #16A34A;
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Header Navigation -->
+  <header class="bg-[#F5EFE6] shadow-md border-[#5A3C2B] border-b-4">
+    <div class="mx-auto px-4 sm:px-6 lg:px-8 py-4 max-w-7xl">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <img src="../assets/img/logo-toko.png" alt="Logo" class="w-12 h-12 object-contain" onerror="this.style.display='none'">
+          <div>
+            <h1 class="font-outfit font-black text-[#2E1A11] text-xl uppercase tracking-wide">RESTORAN</h1>
+            <h2 class="font-outfit font-black text-[#2E1A11] text-xl uppercase tracking-wide">MIZUKA <span class="font-semibold text-[#4A2C1B] text-sm">- Pramusaji</span></h2>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <a href="waiter.html" class="font-outfit font-bold text-[#2E1A11] hover:text-[#DDAF26] text-sm transition-colors">Dashboard</a>
+          <button type="button" onclick="logout()" class="font-outfit font-bold text-[#2E1A11] hover:text-red-600 text-sm transition-colors">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-7xl">
+    <h1 class="mb-8 font-outfit font-black text-[#4A2C1B] text-3xl text-center tracking-wide">Dashboard Pramusaji</h1>
+
+    <!-- Stats Grid -->
+    <div class="gap-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+      <div class="shadow-md p-6 rounded-2xl stat-card stat-card-red">
+        <h3 id="stat-baru" class="mb-2 font-outfit font-black text-[#DC2626] text-5xl">1</h3>
+        <p class="font-outfit font-bold text-[#2E1A11] text-sm uppercase tracking-wide">Pesanan Baru</p>
+      </div>
+      <div class="shadow-md p-6 rounded-2xl stat-card stat-card-blue">
+        <h3 id="stat-dikonfirmasi" class="mb-2 font-outfit font-black text-[#3B82F6] text-5xl">0</h3>
+        <p class="font-outfit font-bold text-[#2E1A11] text-sm uppercase tracking-wide">Dikonfirmasi</p>
+      </div>
+      <div class="shadow-md p-6 rounded-2xl stat-card stat-card-orange">
+        <h3 id="stat-dimasak" class="mb-2 font-outfit font-black text-[#F59E0B] text-5xl">0</h3>
+        <p class="font-outfit font-bold text-[#2E1A11] text-sm uppercase tracking-wide">Sedang Dimasak</p>
+      </div>
+      <div class="shadow-md p-6 rounded-2xl stat-card stat-card-green">
+        <h3 id="stat-siap" class="mb-2 font-outfit font-black text-[#16A34A] text-5xl">7</h3>
+        <p class="font-outfit font-bold text-[#2E1A11] text-sm uppercase tracking-wide">Siap Saji</p>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex gap-2 mb-6 border-[#4A2C1B]/20 border-b-2">
+      <button type="button" class="px-6 py-3 font-outfit font-bold text-sm uppercase tracking-wide transition-all tab-btn active" onclick="switchTab('orders')">Pesanan Diterima</button>
+      <button type="button" class="px-6 py-3 font-outfit font-bold text-sm uppercase tracking-wide transition-all tab-btn" onclick="switchTab('payments')">Verifikasi Pembayaran</button>
+    </div>
+
+    <!-- Tab: Pesanan Diterima -->
+    <div id="tab-orders" class="tab-content">
+      <div class="bg-[#FFFEF9] shadow-lg p-6 border border-[#4A2C1B]/10 rounded-3xl">
+        <h3 class="mb-6 font-outfit font-black text-[#16A34A] text-lg uppercase tracking-wide">Pesanan Diterima</h3>
+        <div id="loading" class="py-8 text-[#2E1A11]/60 text-center">Memuat pesanan...</div>
+        <div id="error-message" class="hidden py-4 text-red-600 text-center"></div>
+        <div id="orders-container"></div>
+      </div>
+    </div>
+
+    <!-- Tab: Verifikasi Pembayaran -->
+    <div id="tab-payments" class="hidden tab-content">
+      <div class="bg-[#FFFEF9] shadow-lg p-6 border border-[#4A2C1B]/10 rounded-3xl">
+        <h3 class="mb-6 font-outfit font-black text-[#16A34A] text-lg uppercase tracking-wide">Verifikasi Pembayaran QRIS</h3>
+        <div id="payments-loading" class="py-8 text-[#2E1A11]/60 text-center">Memuat pembayaran...</div>
+        <div id="payments-container"></div>
+      </div>
+    </div>
+  </main>
+
+  <script src="../components/modal.js"></script>
+  <script src="../assets/js/config.js"></script>
+  <script>
+    const user = AuthStorage.getUser();
+    const token = AuthStorage.getToken();
+
+    if (!user || !token || user.role !== 'pramusaji') {
+      window.location.href = 'login.html';
+    }
+
+    function logout() {
+      AuthStorage.clear();
+      window.location.href = 'login.html';
+    }
+
+    async function loadStats() {
+      try {
+        const statuses = ['baru', 'dikonfirmasi', 'dimasak', 'siap'];
+        for (const status of statuses) {
+          const response = await apiRequest(`${API_ENDPOINTS.WAITER_ORDERS}/status/${status}`);
+          const result = await response.json();
+          if (result.success) {
+            document.getElementById(`stat-${status}`).textContent = result.data.length;
+          }
+        }
+      } catch (error) {
+        console.error('Error loading stats:', error);
+      }
+    }
+
+    async function loadOrders() {
+      const loadingEl = document.getElementById('loading');
+      const errorEl = document.getElementById('error-message');
+      const containerEl = document.getElementById('orders-container');
+
+      try {
+        loadingEl.style.display = 'block';
+        errorEl.style.display = 'none';
+
+        const response = await apiRequest(`${API_ENDPOINTS.WAITER_ORDERS}/status/baru`);
+        const result = await response.json();
+
+        loadingEl.style.display = 'none';
+
+        if (result.success) {
+          displayOrders(result.data);
+        } else {
+          errorEl.textContent = result.message || 'Gagal memuat pesanan';
+          errorEl.style.display = 'block';
+        }
+      } catch (error) {
+        loadingEl.style.display = 'none';
+        errorEl.textContent = 'Error: ' + error.message;
+        errorEl.style.display = 'block';
+      }
+    }
+
+    function displayOrders(orders) {
+      const container = document.getElementById('orders-container');
+
+      if (orders.length === 0) {
+        container.innerHTML = '<p class="py-8 text-[#2E1A11]/60 text-center">Tidak ada pesanan baru</p>';
+        return;
+      }
+
+      const table = document.createElement('div');
+      table.className = 'overflow-x-auto';
+      table.innerHTML = `
+        <table class="w-full">
+          <thead>
+            <tr class="bg-[#4A2C1B] text-[#FAF5EE]">
+              <th class="px-4 py-3 font-outfit font-bold text-xs text-left uppercase tracking-wide">Kode</th>
+              <th class="px-4 py-3 font-outfit font-bold text-xs text-left uppercase tracking-wide">Meja</th>
+              <th class="px-4 py-3 font-outfit font-bold text-xs text-left uppercase tracking-wide">Total</th>
+              <th class="px-4 py-3 font-outfit font-bold text-xs text-left uppercase tracking-wide">Waktu</th>
+              <th class="px-4 py-3 font-outfit font-bold text-xs text-center uppercase tracking-wide">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody" class="bg-[#FFFEF9]"></tbody>
+        </table>
+      `;
+
+      container.innerHTML = '';
+      container.appendChild(table);
+
+      const tbody = document.getElementById('orders-tbody');
+
+      orders.forEach(order => {
+        const tr = document.createElement('tr');
+        tr.className = 'border-b border-[#4A2C1B]/10';
+        tr.innerHTML = `
+          <td class="px-4 py-4">
+            <span class="bg-[#DDAF26] shadow-sm px-3 py-1.5 rounded-lg font-outfit font-extrabold text-[#2E1A11] text-base uppercase tracking-wider">${order.order_token || order.id}</span>
+          </td>
+          <td class="px-4 py-4 font-outfit font-bold text-sm">Meja ${order.table_number}</td>
+          <td class="px-4 py-4 font-outfit font-bold text-sm">${formatCurrency(order.total_price)}</td>
+          <td class="px-4 py-4 font-sans text-xs">${formatDate(order.created_at)}</td>
+          <td class="space-x-2 px-4 py-4 text-center">
+            <button class="bg-[#3B82F6] hover:bg-[#2563EB] px-4 py-2 rounded-lg font-outfit font-bold text-white text-xs uppercase transition-all" onclick="viewOrder(${order.id})">Detail</button>
+            <button class="bg-[#16A34A] hover:bg-[#15803D] px-4 py-2 rounded-lg font-outfit font-bold text-white text-xs uppercase transition-all" onclick="confirmOrder(${order.id})">Konfirmasi</button>
+            <button class="bg-[#DC2626] hover:bg-[#B91C1C] px-4 py-2 rounded-lg font-outfit font-bold text-white text-xs uppercase transition-all" onclick="cancelOrder(${order.id})">Batalkan</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function viewOrder(orderId) {
+      try {
+        const response = await apiRequest(`${API_ENDPOINTS.WAITER_ORDERS}/${orderId}`);
+        const result = await response.json();
+
+        if (result.success) {
+          const order = result.data;
+
+          let itemsHtml = '<ul class="space-y-2">';
+          order.items.forEach(item => {
+            itemsHtml += `<li class="font-sans text-sm">${item.menu_name} x${item.quantity} - ${formatCurrency(item.subtotal)}`;
+            if (item.notes) {
+              itemsHtml += `<br><small class="text-[#2E1A11]/60">Catatan: ${item.notes}</small>`;
+            }
+            itemsHtml += '</li>';
+          });
+          itemsHtml += '</ul>';
+
+          const paymentMethod = order.payment_method || 'cash';
+          const showPaymentStatus = paymentMethod !== 'cash';
+          
+          const content = `
+            <div class="space-y-4">
+              <div class="bg-[#FAF5EE] shadow-inner mb-4 p-4 border-[#DDAF26] border-2 rounded-2xl text-center">
+                <p class="mb-2 font-outfit font-bold text-[#2E1A11]/60 text-xs uppercase tracking-wider">Kode Pesanan</p>
+                <h2 class="font-outfit font-extrabold text-[#DDAF26] text-4xl uppercase tracking-wider">${order.order_token}</h2>
+              </div>
+              <p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Nomor Meja:</span> ${order.table_number}</p>
+              <p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Status:</span> <span class="bg-[#16A34A] px-3 py-1 rounded-full text-white text-xs uppercase">${getStatusText(order.status)}</span></p>
+              <p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Metode Bayar:</span> <span class="uppercase">${paymentMethod}</span></p>
+              ${showPaymentStatus ? `<p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Status Bayar:</span> <span class="px-2 py-1 rounded ${order.payment_status === 'verified' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'} text-xs uppercase">${order.payment_status === 'verified' ? 'Lunas' : 'Pending'}</span></p>` : ''}
+              <p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Waktu:</span> ${formatDate(order.created_at)}</p>
+              <h4 class="mt-4 font-outfit font-black text-[#4A2C1B] text-base uppercase tracking-wide">Item Pesanan:</h4>
+              ${itemsHtml}
+              <h3 class="mt-6 font-outfit font-black text-[#DDAF26] text-2xl">Total: ${formatCurrency(order.total_price)}</h3>
+            </div>
+          `;
+
+          const modal = new Modal('Detail Pesanan #' + order.id, content);
+          modal.open();
+        }
+      } catch (error) {
+        showCustomAlert('Gagal memuat detail pesanan', 'error');
+      }
+    }
+
+    async function confirmOrder(orderId) {
+      showCustomConfirm('Konfirmasi pesanan ini?', 'Konfirmasi Pesanan', async () => {
+        try {
+          const response = await apiRequest(`${API_ENDPOINTS.WAITER_ORDERS}/${orderId}/confirm`, {
+            method: 'PATCH'
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            showCustomAlert('Pesanan berhasil dikonfirmasi', 'success');
+            loadStats();
+            loadOrders();
+          } else {
+            showCustomAlert(result.message, 'error');
+          }
+        } catch (error) {
+          showCustomAlert('Gagal mengkonfirmasi pesanan', 'error');
+        }
+      });
+    }
+
+    async function cancelOrder(orderId) {
+      showCustomConfirm('Batalkan pesanan ini?', 'Konfirmasi Pembatalan', async () => {
+        try {
+          const response = await apiRequest(`${API_ENDPOINTS.WAITER_ORDERS}/${orderId}/cancel`, {
+            method: 'PATCH'
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            showCustomAlert('Pesanan berhasil dibatalkan', 'success');
+            loadStats();
+            loadOrders();
+          } else {
+            showCustomAlert(result.message, 'error');
+          }
+        } catch (error) {
+          showCustomAlert('Gagal membatalkan pesanan', 'error');
+        }
+      });
+    }
+
+    async function loadPendingPayments() {
+      const loadingEl = document.getElementById('payments-loading');
+      const containerEl = document.getElementById('payments-container');
+
+      try {
+        loadingEl.style.display = 'block';
+
+        const response = await apiRequest(`${API_ENDPOINTS.WAITER_PAYMENTS}/pending`);
+        const result = await response.json();
+
+        loadingEl.style.display = 'none';
+
+        if (result.success) {
+          displayPendingPayments(result.data);
+        }
+      } catch (error) {
+        loadingEl.style.display = 'none';
+        containerEl.innerHTML = '<p class="py-8 text-[#2E1A11]/60 text-center">Gagal memuat data pembayaran</p>';
+      }
+    }
+
+    function displayPendingPayments(payments) {
+      const container = document.getElementById('payments-container');
+
+      if (payments.length === 0) {
+        container.innerHTML = '<p class="py-8 text-[#2E1A11]/60 text-center">Tidak ada pembayaran yang perlu diverifikasi</p>';
+        return;
+      }
+
+      let html = '';
+      payments.forEach(payment => {
+        html += `
+          <div class="bg-white shadow-sm mb-4 p-6 border border-[#4A2C1B]/10 rounded-2xl">
+            <div class="gap-6 grid grid-cols-1 md:grid-cols-2">
+              <div class="space-y-2">
+                <h4 class="font-outfit font-black text-[#2E1A11] text-lg">Pesanan #${payment.id} - Meja ${payment.table_number}</h4>
+                <p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Token:</span> ${payment.order_token}</p>
+                <p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Total:</span> ${formatCurrency(payment.total_price)}</p>
+                <p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Waktu:</span> ${formatDate(payment.created_at)}</p>
+              </div>
+              <div class="text-center">
+                ${payment.payment_proof ? `
+                  <div class="inline-block bg-white p-4 border-[#4A2C1B]/20 border-2 rounded-xl">
+                    <h5 class="mb-3 font-outfit font-black text-[#2E1A11] text-sm uppercase tracking-wide">Contoh Bukti Transfer</h5>
+                    <img src="${payment.payment_proof}" alt="Bukti Pembayaran" class="shadow-md rounded-lg max-w-[200px] h-auto cursor-pointer" onclick="window.open('${payment.payment_proof}', '_blank')">
+                    <p class="mt-2 text-[#2E1A11]/60 text-xs">Klik untuk memperbesar</p>
+                  </div>
+                ` : '<p class="text-[#2E1A11]/60">Belum upload bukti</p>'}
+              </div>
+            </div>
+            <div class="flex gap-3 mt-6 pt-6 border-[#4A2C1B]/10 border-t">
+              <button type="button" class="flex-1 bg-[#16A34A] hover:bg-[#15803D] px-6 py-3 rounded-xl font-outfit font-bold text-white text-sm uppercase tracking-wide transition-all" onclick="verifyPayment(${payment.id}, true)">Setujui</button>
+              <button type="button" class="flex-1 bg-[#DC2626] hover:bg-[#B91C1C] px-6 py-3 rounded-xl font-outfit font-bold text-white text-sm uppercase tracking-wide transition-all" onclick="verifyPayment(${payment.id}, false)">Tolak</button>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    async function verifyPayment(orderId, isApproved) {
+      const action = isApproved ? 'menyetujui' : 'menolak';
+      showCustomConfirm(`Yakin ${action} pembayaran ini?`, 'Konfirmasi Verifikasi', async () => {
+        try {
+          const response = await apiRequest(`${API_ENDPOINTS.WAITER_PAYMENTS}/${orderId}/verify`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ is_approved: isApproved })
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            showCustomAlert(result.message, 'success');
+            loadPendingPayments();
+          } else {
+            showCustomAlert(result.message, 'error');
+          }
+        } catch (error) {
+          showCustomAlert('Gagal memverifikasi pembayaran', 'error');
+        }
+      });
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.add('hidden'));
+
+      event.target.classList.add('active');
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      if (tabName === 'payments') {
+        loadPendingPayments();
+      }
+    }
+
+    loadStats();
+    loadOrders();
+    setInterval(() => {
+      loadStats();
+      loadOrders();
+    }, 30000);
+  </script>
+</body>
+</html>

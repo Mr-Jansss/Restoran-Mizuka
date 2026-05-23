@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Koki - Restoran Mizuka</title>
+  <link rel="icon" type="image/png" href="../public/favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preload" href="../assets/css/style.css" as="style">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <style>
+    /* Chef Page Modern Styles */
+    body {
+      background: linear-gradient(135deg, #FAF5EE 0%, #F5E6D3 100%);
+      min-height: 100vh;
+    }
+
+    .chef-header {
+      background: linear-gradient(135deg, #4A2C1B 0%, #2E1A11 100%);
+      padding: 1.5rem 2rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .chef-header-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chef-brand {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .chef-logo {
+      height: 50px;
+      width: 50px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #DDAF26;
+    }
+
+    .chef-brand-text {
+      color: #FAF5EE;
+      font-size: 1.5rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .chef-brand-subtitle {
+      color: #DDAF26;
+      font-size: 1rem;
+      font-weight: 500;
+    }
+
+    .chef-nav {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+    }
+
+    .chef-nav-link {
+      color: #FAF5EE;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: all 0.3s;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .chef-nav-link:hover {
+      background: rgba(221, 175, 38, 0.2);
+      color: #DDAF26;
+    }
+
+    .chef-logout-btn {
+      background: #DC2626;
+      color: white;
+      padding: 0.6rem 1.5rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .chef-logout-btn:hover {
+      background: #B91C1C;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+    }
+
+    .chef-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 2rem;
+    }
+
+    .chef-title {
+      text-align: center;
+      font-size: 2.5rem;
+      font-weight: 800;
+      color: #2E1A11;
+      margin-bottom: 2rem;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .chef-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 2rem;
+      margin-bottom: 3rem;
+    }
+
+    .chef-stat-card {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      border-left: 6px solid;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chef-stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100px;
+      height: 100px;
+      background: currentColor;
+      opacity: 0.05;
+      border-radius: 50%;
+      transform: translate(30%, -30%);
+    }
+
+    .chef-stat-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.15);
+    }
+
+    .chef-stat-card.stat-red {
+      border-left-color: #DC2626;
+      color: #DC2626;
+    }
+
+    .chef-stat-card.stat-orange {
+      border-left-color: #F59E0B;
+      color: #F59E0B;
+    }
+
+    .chef-stat-number {
+      font-size: 4rem;
+      font-weight: 900;
+      margin: 0;
+      line-height: 1;
+    }
+
+    .chef-stat-label {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #6B7280;
+      margin-top: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .chef-section {
+      background: white;
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+      margin-bottom: 2rem;
+    }
+
+    .chef-section-header {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #16A34A;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 3px solid #16A34A;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .chef-confirmed-count {
+      background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);
+      border: 3px solid #16A34A;
+      border-radius: 16px;
+      padding: 2rem;
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .chef-confirmed-number {
+      font-size: 5rem;
+      font-weight: 900;
+      color: #16A34A;
+      margin: 0;
+      line-height: 1;
+    }
+
+    .chef-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    .chef-table thead {
+      background: #4A2C1B;
+    }
+
+    .chef-table th {
+      padding: 1.25rem;
+      text-align: left;
+      font-weight: 700;
+      color: white;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-size: 0.9rem;
+    }
+
+    .chef-table tbody tr {
+      background: white;
+      border-bottom: 1px solid #E5E7EB;
+      transition: all 0.2s;
+    }
+
+    .chef-table tbody tr:hover {
+      background: #F9FAFB;
+      transform: scale(1.01);
+    }
+
+    .chef-table td {
+      padding: 1.25rem;
+      color: #374151;
+      font-weight: 500;
+    }
+
+    .chef-table-actions {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    .chef-btn {
+      padding: 0.6rem 1.25rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .chef-btn-detail {
+      background: #3B82F6;
+      color: white;
+    }
+
+    .chef-btn-detail:hover {
+      background: #2563EB;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .chef-btn-ready {
+      background: #16A34A;
+      color: white;
+    }
+
+    .chef-btn-ready:hover {
+      background: #15803D;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+    }
+
+    .chef-btn-start {
+      background: #F59E0B;
+      color: white;
+    }
+
+    .chef-btn-start:hover {
+      background: #D97706;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+
+    .chef-empty {
+      text-align: center;
+      padding: 3rem;
+      color: #9CA3AF;
+      font-size: 1.1rem;
+      font-weight: 500;
+    }
+
+    .chef-loading {
+      text-align: center;
+      padding: 3rem;
+      color: #16A34A;
+      font-size: 1.1rem;
+      font-weight: 600;
+    }
+
+    @keyframes slideIn {
+      from {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    @keyframes slideOut {
+      from {
+        transform: translateX(0);
+        opacity: 1;
+      }
+      to {
+        transform: translateX(400px);
+        opacity: 0;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .chef-header-content {
+        flex-direction: column;
+        gap: 1rem;
+      }
+
+      .chef-nav {
+        flex-direction: column;
+        gap: 0.5rem;
+      }
+
+      .chef-title {
+        font-size: 1.8rem;
+      }
+
+      .chef-stats {
+        grid-template-columns: 1fr;
+      }
+
+      .chef-stat-number {
+        font-size: 3rem;
+      }
+
+      .chef-confirmed-number {
+        font-size: 3.5rem;
+      }
+
+      .chef-table-actions {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Modern Chef Header -->
+  <header class="chef-header">
+    <div class="chef-header-content">
+      <div class="chef-brand">
+        <img src="../assets/img/logo-toko.png" alt="Restoran Mizuka" class="chef-logo" onerror="this.src='https://images.unsplash.com/photo-1569718212165-3a8278d5f624?w=100'">
+        <div>
+          <div class="chef-brand-text">RESTORAN MIZUKA</div>
+          <div class="chef-brand-subtitle">- Koki</div>
+        </div>
+      </div>
+      <nav class="chef-nav">
+        <a href="../pages/chef.html" class="chef-nav-link">Dashboard</a>
+        <button type="button" class="chef-logout-btn" onclick="handleLogout()">Logout</button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="chef-container">
+    <h1 class="chef-title">Dashboard Koki</h1>
+
+    <!-- Stats Dashboard -->
+    <div class="chef-stats">
+      <div class="chef-stat-card stat-red">
+        <h3 class="chef-stat-number" id="stat-menunggu">0</h3>
+        <p class="chef-stat-label">Menunggu Dimasak</p>
+      </div>
+      <div class="chef-stat-card stat-orange">
+        <h3 class="chef-stat-number" id="stat-sedang-dimasak">0</h3>
+        <p class="chef-stat-label">Sedang Dimasak</p>
+      </div>
+    </div>
+
+    <!-- Pesanan Dikonfirmasi Section -->
+    <div class="chef-section">
+      <h3 class="chef-section-header">Pesanan Dikonfirmasi</h3>
+      <div class="chef-confirmed-count">
+        <h2 class="chef-confirmed-number" id="confirmed-count">0</h2>
+      </div>
+      <div id="loading-confirmed" class="chef-loading">Memuat pesanan...</div>
+      <div id="confirmed-container"></div>
+    </div>
+
+    <!-- Sedang Dimasak Section -->
+    <div class="chef-section">
+      <h3 class="chef-section-header">Sedang Dimasak</h3>
+      <div id="loading-cooking" class="chef-loading">Memuat pesanan...</div>
+      <div id="cooking-container"></div>
+    </div>
+  </div>
+
+  <div id="footer"></div>
+
+  <script src="../components/footer.js"></script>
+  <script src="../components/modal.js"></script>
+  <script src="../assets/js/config.js"></script>
+  <script>
+    // Check auth
+    const user = AuthStorage.getUser();
+    if (!user || user.role !== 'koki') {
+      window.location.href = 'login.html';
+    }
+
+    renderFooter();
+
+    // Logout function
+    function handleLogout() {
+      showCustomConfirm('Apakah Anda yakin ingin logout?', 'Konfirmasi Logout', () => {
+        AuthStorage.logout();
+      });
+    }
+
+    async function loadStats() {
+      try {
+        const confirmedRes = await apiRequest(`${API_ENDPOINTS.CHEF_ORDERS}/status/dikonfirmasi`);
+        const confirmedResult = await confirmedRes.json();
+        if (confirmedResult.success) {
+          const confirmedCount = confirmedResult.data.length;
+          document.getElementById('stat-menunggu').textContent = confirmedCount;
+          document.getElementById('confirmed-count').textContent = confirmedCount;
+        }
+
+        const cookingRes = await apiRequest(`${API_ENDPOINTS.CHEF_ORDERS}/status/dimasak`);
+        const cookingResult = await cookingRes.json();
+        if (cookingResult.success) {
+          document.getElementById('stat-sedang-dimasak').textContent = cookingResult.data.length;
+        }
+      } catch (error) {
+        console.error('Error loading stats:', error);
+      }
+    }
+
+    async function loadConfirmedOrders() {
+      try {
+        console.log('Loading confirmed orders');
+        const response = await apiRequest(`${API_ENDPOINTS.CHEF_ORDERS}/status/dikonfirmasi`);
+
+        if (!response) {
+          document.getElementById('loading-confirmed').style.display = 'none';
+          return;
+        }
+
+        const result = await response.json();
+        console.log('Confirmed orders:', result);
+
+        document.getElementById('loading-confirmed').style.display = 'none';
+
+        if (result.success) {
+          displayConfirmedOrders(result.data);
+        }
+      } catch (error) {
+        console.error('Error loading confirmed orders:', error);
+        document.getElementById('loading-confirmed').style.display = 'none';
+      }
+    }
+
+    async function loadCookingOrders() {
+      try {
+        console.log('Loading cooking orders');
+        const response = await apiRequest(`${API_ENDPOINTS.CHEF_ORDERS}/status/dimasak`);
+
+        if (!response) {
+          document.getElementById('loading-cooking').style.display = 'none';
+          return;
+        }
+
+        const result = await response.json();
+        console.log('Cooking orders:', result);
+
+        document.getElementById('loading-cooking').style.display = 'none';
+
+        if (result.success) {
+          displayCookingOrders(result.data);
+        }
+      } catch (error) {
+        console.error('Error loading cooking orders:', error);
+        document.getElementById('loading-cooking').style.display = 'none';
+      }
+    }
+
+    function displayConfirmedOrders(orders) {
+      const container = document.getElementById('confirmed-container');
+
+      if (orders.length === 0) {
+        container.innerHTML = '<p class="chef-empty">Tidak ada pesanan yang perlu dimasak</p>';
+        return;
+      }
+
+      const table = document.createElement('table');
+      table.className = 'chef-table';
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Meja</th>
+            <th>Waktu</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="confirmed-tbody"></tbody>
+      `;
+
+      container.innerHTML = '';
+      container.appendChild(table);
+
+      const tbody = document.getElementById('confirmed-tbody');
+
+      orders.forEach(order => {
+        const tr = document.createElement('tr');
+
+        tr.innerHTML = `
+          <td><strong style="background: #DDAF26; color: #2E1A11; padding: 0.5rem 0.75rem; border-radius: 8px; font-size: 1.1rem; text-transform: uppercase;">${order.order_token || order.id}</strong></td>
+          <td>Meja ${order.table_number}</td>
+          <td>${formatDate(order.created_at)}</td>
+          <td>
+            <div class="chef-table-actions">
+              <button type="button" class="chef-btn chef-btn-detail" onclick="viewOrder(${order.id})">Detail</button>
+              <button type="button" class="chef-btn chef-btn-start" onclick="startCooking(${order.id})">Mulai Masak</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function displayCookingOrders(orders) {
+      const container = document.getElementById('cooking-container');
+
+      if (orders.length === 0) {
+        container.innerHTML = '<p class="chef-empty">Tidak ada pesanan yang sedang dimasak</p>';
+        return;
+      }
+
+      const table = document.createElement('table');
+      table.className = 'chef-table';
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Meja</th>
+            <th>Waktu</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="cooking-tbody"></tbody>
+      `;
+
+      container.innerHTML = '';
+      container.appendChild(table);
+
+      const tbody = document.getElementById('cooking-tbody');
+
+      orders.forEach(order => {
+        const tr = document.createElement('tr');
+
+        tr.innerHTML = `
+          <td><strong style="background: #DDAF26; color: #2E1A11; padding: 0.5rem 0.75rem; border-radius: 8px; font-size: 1.1rem; text-transform: uppercase;">${order.order_token || order.id}</strong></td>
+          <td>Meja ${order.table_number}</td>
+          <td>${formatDate(order.created_at)}</td>
+          <td>
+            <div class="chef-table-actions">
+              <button type="button" class="chef-btn chef-btn-detail" onclick="viewOrder(${order.id})">Detail</button>
+              <button type="button" class="chef-btn chef-btn-ready" onclick="markReady(${order.id})">Siap</button>
+            </div>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    async function viewOrder(orderId) {
+      try {
+        const response = await apiRequest(`${API_ENDPOINTS.CHEF_ORDERS}/${orderId}`);
+        const result = await response.json();
+
+        if (result.success) {
+          const order = result.data;
+
+          let itemsHtml = '<ul style="list-style: none; padding: 0;">';
+          order.items.forEach(item => {
+            itemsHtml += `<li style="padding: 0.75rem; background: #F9FAFB; margin-bottom: 0.5rem; border-radius: 8px;">
+              <strong style="color: #2E1A11; font-size: 1.1rem;">${item.menu_name}</strong>
+              <span style="color: #16A34A; font-weight: 600;">x${item.quantity}</span>`;
+            if (item.notes) {
+              itemsHtml += `<br><small style="color: #DC2626; font-style: italic;">Catatan: ${item.notes}</small>`;
+            }
+            itemsHtml += '</li>';
+          });
+          itemsHtml += '</ul>';
+
+          const content = `
+            <div style="padding: 1rem;">
+              <div style="background: #FAF5EE; border: 2px solid #DDAF26; border-radius: 12px; padding: 1rem; margin-bottom: 1.5rem; text-align: center;">
+                <p style="margin-bottom: 0.5rem; font-weight: 600; color: #2E1A11; font-size: 0.75rem; text-transform: uppercase;">Kode Pesanan</p>
+                <h2 style="color: #DDAF26; font-size: 2.5rem; font-weight: 800; text-transform: uppercase; letter-spacing: 2px;">${order.order_token}</h2>
+              </div>
+              <p style="margin-bottom: 0.75rem;"><strong>Nomor Meja:</strong> <span style="color: #16A34A; font-size: 1.2rem; font-weight: 700;">${order.table_number}</span></p>
+              <p style="margin-bottom: 0.75rem;"><strong>Status:</strong> <span class="badge ${getStatusBadge(order.status)}">${getStatusText(order.status)}</span></p>
+              <p style="margin-bottom: 1rem;"><strong>Waktu:</strong> ${formatDate(order.created_at)}</p>
+              <h4 style="color: #2E1A11; margin-bottom: 1rem; border-bottom: 2px solid #DDAF26; padding-bottom: 0.5rem;">Item Pesanan:</h4>
+              <div style="max-height: 300px; overflow-y: auto; padding-right: 0.5rem;">
+                ${itemsHtml}
+              </div>
+            </div>
+          `;
+
+          const modal = new Modal('Detail Pesanan #' + order.id, content);
+          modal.open();
+        }
+      } catch (error) {
+        showCustomAlert('Gagal memuat detail pesanan', 'error');
+      }
+    }
+
+    async function startCooking(orderId) {
+      showCustomConfirm('Mulai memasak pesanan ini?', 'Konfirmasi', async () => {
+        try {
+          const response = await apiRequest(`${API_ENDPOINTS.CHEF_ORDERS}/${orderId}/cooking`, {
+            method: 'PATCH'
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            showCustomAlert('Status diubah menjadi sedang dimasak', 'success');
+            loadStats();
+            loadConfirmedOrders();
+            loadCookingOrders();
+          } else {
+            showCustomAlert(result.message, 'error');
+          }
+        } catch (error) {
+          showCustomAlert('Gagal mengubah status', 'error');
+        }
+      });
+    }
+
+    async function markReady(orderId) {
+      showCustomConfirm('Tandai pesanan ini sebagai siap disajikan?', 'Konfirmasi', async () => {
+        try {
+          const response = await apiRequest(`${API_ENDPOINTS.CHEF_ORDERS}/${orderId}/ready`, {
+            method: 'PATCH'
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            showCustomAlert('Pesanan siap disajikan', 'success');
+            loadStats();
+            loadCookingOrders();
+          } else {
+            showCustomAlert(result.message, 'error');
+          }
+        } catch (error) {
+          showCustomAlert('Gagal mengubah status', 'error');
+        }
+      });
+    }
+
+    function showAlert(message, type) {
+      const alertDiv = document.createElement('div');
+      alertDiv.className = `alert alert-${type}`;
+      alertDiv.textContent = message;
+      alertDiv.style.position = 'fixed';
+      alertDiv.style.top = '20px';
+      alertDiv.style.right = '20px';
+      alertDiv.style.zIndex = '9999';
+      alertDiv.style.minWidth = '300px';
+      alertDiv.style.animation = 'slideIn 0.3s ease';
+
+      document.body.appendChild(alertDiv);
+
+      setTimeout(() => {
+        alertDiv.style.animation = 'slideOut 0.3s ease';
+        setTimeout(() => alertDiv.remove(), 300);
+      }, 3000);
+    }
+
+    // Initial load
+    loadStats();
+    loadConfirmedOrders();
+    loadCookingOrders();
+
+    // Auto refresh every 30 seconds
+    setInterval(() => {
+      loadStats();
+      loadConfirmedOrders();
+      loadCookingOrders();
+    }, 30000);
+  </script>
+</body>
+</html>

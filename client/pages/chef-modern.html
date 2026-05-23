@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Koki - Restoran Mizuka</title>
+  <link rel="icon" type="image/png" href="../public/favicon.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #F5EFE6;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .stat-card {
+      border-left: 6px solid;
+      background: linear-gradient(135deg, #FFFEF9 0%, #F9F6F0 100%);
+    }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Header Navigation -->
+  <header class="bg-[#F5EFE6] shadow-md border-[#5A3C2B] border-b-4">
+    <div class="mx-auto px-4 sm:px-6 lg:px-8 py-4 max-w-7xl">
+      <div class="flex justify-between items-center">
+        <div class="flex items-center gap-3">
+          <img src="../assets/img/logo-toko.png" alt="Logo" class="w-12 h-12 object-contain" onerror="this.style.display='none'">
+          <div>
+            <h1 class="font-outfit font-black text-[#2E1A11] text-xl uppercase tracking-wide">RESTORAN</h1>
+            <h2 class="font-outfit font-black text-[#2E1A11] text-xl uppercase tracking-wide">MIZUKA <span class="font-semibold text-[#4A2C1B] text-sm">- Koki</span></h2>
+          </div>
+        </div>
+        <div class="flex items-center gap-4">
+          <a href="chef.html" class="font-outfit font-bold text-[#2E1A11] hover:text-[#DDAF26] text-sm transition-colors">Dashboard</a>
+          <button onclick="logout()" class="font-outfit font-bold text-[#2E1A11] hover:text-red-600 text-sm transition-colors">Logout</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-7xl">
+    <h1 class="mb-8 font-outfit font-black text-[#4A2C1B] text-3xl text-center tracking-wide">Dashboard Koki</h1>
+    
+    <!-- Stats Grid -->
+    <div class="gap-6 grid grid-cols-1 sm:grid-cols-2 mb-8">
+      <div class="shadow-md p-6 rounded-2xl stat-card" style="border-left-color: #DC2626;">
+        <h3 id="stat-menunggu" class="mb-2 font-outfit font-black text-[#DC2626] text-5xl">2</h3>
+        <p class="font-outfit font-bold text-[#2E1A11] text-sm uppercase tracking-wide">Menunggu Dimasak</p>
+      </div>
+      <div class="shadow-md p-6 rounded-2xl stat-card" style="border-left-color: #F59E0B;">
+        <h3 id="stat-sedang-dimasak" class="mb-2 font-outfit font-black text-[#F59E0B] text-5xl">1</h3>
+        <p class="font-outfit font-bold text-[#2E1A11] text-sm uppercase tracking-wide">Sedang Dimasak</p>
+      </div>
+    </div>
+    
+    <!-- Pesanan Dikonfirmasi Section -->
+    <div class="bg-[#FFFEF9] shadow-lg mb-6 p-6 border border-[#4A2C1B]/10 rounded-3xl">
+      <h3 class="mb-6 font-outfit font-black text-[#16A34A] text-lg uppercase tracking-wide">Pesanan Dikonfirmasi (2)</h3>
+      <div id="loading-confirmed" class="py-8 text-[#2E1A11]/60 text-center">Memuat pesanan...</div>
+      <div id="confirmed-container"></div>
+    </div>
+    
+    <!-- Sedang Dimasak Section -->
+    <div class="bg-[#FFFEF9] shadow-lg p-6 border border-[#4A2C1B]/10 rounded-3xl">
+      <h3 class="mb-6 font-outfit font-black text-[#16A34A] text-lg uppercase tracking-wide">Sedang Dimasak</h3>
+      <div id="loading-cooking" class="py-8 text-[#2E1A11]/60 text-center">Memuat pesanan...</div>
+      <div id="cooking-container"></div>
+    </div>
+  </main>
+
+  <script src="../components/modal.js"></script>
+  <script src="../assets/js/config.js"></script>
+  <script>
+    const user = AuthStorage.getUser();
+    if (!user || user.role !== 'koki') {
+      window.location.href = 'login.html';
+    }
+    
+    function logout() {
+      AuthStorage.clear();
+      window.location.href = 'login.html';
+    }
+    
+    async function loadStats() {
+      try {
+        const confirmedRes = await apiRequest(`${API_ENDPOINTS.CHEF_ORDERS}/status/dikonfirmasi`);
+        const confirmedResult = await confirmedRes.json();
+        if (confirmedResult.success) {
+          document.getElementById('stat-menunggu').textContent = confirmedResult.data.length;
+        }
+        
+        const cookingRes = await apiRequest(`${API_ENDPOINTS.CHEF_ORDERS}/status/dimasak`);
+        const cookingResult = await cookingRes.json();
+        if (cookingResult.success) {
+          document.getElementById('stat-sedang-dimasak').textContent = cookingResult.data.length;
+        }
+      } catch (error) {
+        console.error('Error loading stats:', error);
+      }
+    }
+    
+    async function loadConfirmedOrders() {
+      try {
+        const response = await apiRequest(`${API_ENDPOINTS.CHEF_ORDERS}/status/dikonfirmasi`);
+        const result = await response.json();
+        
+        document.getElementById('loading-confirmed').style.display = 'none';
+        
+        if (result.success) {
+          displayOrders(result.data, 'confirmed-container', 'dikonfirmasi');
+        }
+      } catch (error) {
+        document.getElementById('loading-confirmed').style.display = 'none';
+      }
+    }
+    
+    async function loadCookingOrders() {
+      try {
+        const response = await apiRequest(`${API_ENDPOINTS.CHEF_ORDERS}/status/dimasak`);
+        const result = await response.json();
+        
+        document.getElementById('loading-cooking').style.display = 'none';
+        
+        if (result.success) {
+          displayOrders(result.data, 'cooking-container', 'dimasak');
+        }
+      } catch (error) {
+        document.getElementById('loading-cooking').style.display = 'none';
+      }
+    }
+    
+    function displayOrders(orders, containerId, status) {
+      const container = document.getElementById(containerId);
+      
+      if (orders.length === 0) {
+        container.innerHTML = '<p class="py-8 text-[#2E1A11]/60 text-center">Tidak ada pesanan</p>';
+        return;
+      }
+      
+      const table = document.createElement('div');
+      table.className = 'overflow-x-auto';
+      table.innerHTML = `
+        <table class="w-full">
+          <thead>
+            <tr class="bg-[#4A2C1B] text-[#FAF5EE]">
+              <th class="px-4 py-3 font-outfit font-bold text-xs text-left uppercase tracking-wide">Kode</th>
+              <th class="px-4 py-3 font-outfit font-bold text-xs text-left uppercase tracking-wide">Meja</th>
+              <th class="px-4 py-3 font-outfit font-bold text-xs text-left uppercase tracking-wide">Waktu</th>
+              <th class="px-4 py-3 font-outfit font-bold text-xs text-center uppercase tracking-wide">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="${containerId}-tbody" class="bg-[#FFFEF9]"></tbody>
+        </table>
+      `;
+      
+      container.innerHTML = '';
+      container.appendChild(table);
+      
+      const tbody = document.getElementById(`${containerId}-tbody`);
+      
+      orders.forEach(order => {
+        const tr = document.createElement('tr');
+        tr.className = 'border-b border-[#4A2C1B]/10';
+        
+        let actionButtons = '';
+        if (status === 'dikonfirmasi') {
+          actionButtons = `<button class="bg-[#F59E0B] hover:bg-[#D97706] px-4 py-2 rounded-lg font-outfit font-bold text-white text-xs uppercase transition-all" onclick="startCooking(${order.id})">Mulai Masak</button>`;
+        } else if (status === 'dimasak') {
+          actionButtons = `<button class="bg-[#16A34A] hover:bg-[#15803D] px-4 py-2 rounded-lg font-outfit font-bold text-white text-xs uppercase transition-all" onclick="markReady(${order.id})">Siap</button>`;
+        }
+        
+        tr.innerHTML = `
+          <td class="px-4 py-4 font-outfit font-black text-[#DDAF26] text-lg">${order.order_code || order.id}</td>
+          <td class="px-4 py-4 font-outfit font-bold text-sm">Meja ${order.table_number}</td>
+          <td class="px-4 py-4 font-sans text-xs">${formatDate(order.created_at)}</td>
+          <td class="space-x-2 px-4 py-4 text-center">
+            <button class="bg-[#3B82F6] hover:bg-[#2563EB] px-4 py-2 rounded-lg font-outfit font-bold text-white text-xs uppercase transition-all" onclick="viewOrder(${order.id})">Detail</button>
+            ${actionButtons}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+    
+    async function viewOrder(orderId) {
+      try {
+        const response = await apiRequest(`${API_ENDPOINTS.CHEF_ORDERS}/${orderId}`);
+        const result = await response.json();
+        
+        if (result.success) {
+          const order = result.data;
+          
+          let itemsHtml = '<ul class="space-y-2">';
+          order.items.forEach(item => {
+            itemsHtml += `<li class="bg-[#F9FAFB] p-3 border border-[#4A2C1B]/10 rounded-lg">
+              <div class="flex justify-between items-start">
+                <strong class="text-[#2E1A11] text-base">${item.menu_name}</strong>
+                <span class="font-bold text-[#16A34A] text-lg">x${item.quantity}</span>
+              </div>`;
+            if (item.notes) {
+              itemsHtml += `<div class="bg-red-50 mt-2 p-2 border-red-500 border-l-4 rounded">
+                <small class="font-bold text-red-600 text-xs">⚠️ Catatan: ${item.notes}</small>
+              </div>`;
+            }
+            itemsHtml += '</li>';
+          });
+          itemsHtml += '</ul>';
+          
+          const content = `
+            <div class="space-y-4">
+              <div class="bg-[#FAF5EE] shadow-inner mb-4 p-4 border-[#DDAF26] border-2 rounded-2xl text-center">
+                <p class="mb-2 font-outfit font-bold text-[#2E1A11]/60 text-xs uppercase tracking-wider">Kode Pesanan</p>
+                <h2 class="font-outfit font-extrabold text-[#DDAF26] text-4xl uppercase tracking-wider">${order.order_token}</h2>
+              </div>
+              <p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Nomor Meja:</span> <span class="font-black text-[#16A34A] text-xl">${order.table_number}</span></p>
+              <p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Status:</span> <span class="bg-[#16A34A] px-3 py-1 rounded-full text-white text-xs uppercase">${getStatusText(order.status)}</span></p>
+              <p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Waktu:</span> ${formatDate(order.created_at)}</p>
+              <h4 class="mt-4 pb-2 border-[#DDAF26] border-b-2 font-outfit font-black text-[#4A2C1B] text-base uppercase tracking-wide">Item Pesanan:</h4>
+              <div class="pr-2 max-h-80 overflow-y-auto">
+                ${itemsHtml}
+              </div>
+            </div>
+          `;
+          
+          const modal = new Modal('Detail Pesanan #' + order.id, content);
+          modal.open();
+        }
+      } catch (error) {
+        showCustomAlert('Gagal memuat detail pesanan', 'error');
+      }
+    }
+    
+    async function startCooking(orderId) {
+      try {
+        const response = await apiRequest(`${API_ENDPOINTS.CHEF_ORDERS}/${orderId}/cooking`, {
+          method: 'PATCH'
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          showCustomAlert('Status diubah menjadi sedang dimasak', 'success');
+          loadStats();
+          loadConfirmedOrders();
+          loadCookingOrders();
+        } else {
+          showCustomAlert(result.message, 'error');
+        }
+      } catch (error) {
+        showCustomAlert('Gagal mengubah status', 'error');
+      }
+    }
+    
+    async function markReady(orderId) {
+      try {
+        const response = await apiRequest(`${API_ENDPOINTS.CHEF_ORDERS}/${orderId}/ready`, {
+          method: 'PATCH'
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          showCustomAlert('Pesanan siap disajikan', 'success');
+          loadStats();
+          loadCookingOrders();
+        } else {
+          showCustomAlert(result.message, 'error');
+        }
+      } catch (error) {
+        showCustomAlert('Gagal mengubah status', 'error');
+      }
+    }
+    
+    loadStats();
+    loadConfirmedOrders();
+    loadCookingOrders();
+    setInterval(() => {
+      loadStats();
+      loadConfirmedOrders();
+      loadCookingOrders();
+    }, 30000);
+  </script>
+</body>
+</html>

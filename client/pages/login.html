@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Staff - Restoran Mizuka</title>
+  <link rel="icon" type="image/png" href="../public/favicon.png">
+  <link rel="preload" href="../assets/css/style.css" as="style">
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            mizuka: {
+              dark: '#2E1A11',
+              medium: '#4A2C1B',
+              light: '#FAF5EE',
+              cream: '#F4ECE1',
+              gold: '#DDAF26',
+              accent: '#F5B01E',
+              yellow: '#F9D057',
+            }
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            outfit: ['Outfit', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #F5EFE6;
+      background-image: 
+        repeating-linear-gradient(45deg, transparent, transparent 10px, rgba(74, 44, 27, 0.02) 10px, rgba(74, 44, 27, 0.02) 20px),
+        repeating-linear-gradient(-45deg, transparent, transparent 10px, rgba(74, 44, 27, 0.02) 10px, rgba(74, 44, 27, 0.02) 20px);
+    }
+  </style>
+</head>
+<body class="flex justify-center items-center p-4 min-h-screen font-sans text-[#2E1A11]">
+  <div class="bg-[#4A2C1B] shadow-2xl p-8 sm:p-10 border-[#5A3C2B] border-4 rounded-[28px] w-full max-w-sm">
+    <div class="mb-8 text-center">
+      <h1 class="mb-2 font-outfit font-black text-[#F9D057] text-3xl sm:text-4xl uppercase tracking-wide">
+        RESTORAN MIZUKA
+      </h1>
+      <p class="font-outfit font-semibold text-[#FAF5EE] text-xs uppercase tracking-widest">
+        Login Staff
+      </p>
+    </div>
+    
+    <div id="alert-container" class="mb-6"></div>
+    
+    <form id="loginForm" class="space-y-5">
+      <div class="space-y-2">
+        <label class="block font-outfit font-bold text-[#FAF5EE] text-xs uppercase tracking-wide" for="email">
+          Email
+        </label>
+        <input 
+          type="email" 
+          id="email" 
+          class="bg-white px-4 py-3.5 border-2 border-transparent focus:border-[#F9D057] rounded-xl focus:outline-none focus:ring-[#F9D057]/30 focus:ring-2 w-full font-medium text-[#2E1A11] transition-all duration-300 placeholder-gray-400" 
+          placeholder="" 
+          required
+        >
+      </div>
+      
+      <div class="space-y-2">
+        <label class="block font-outfit font-bold text-[#FAF5EE] text-xs uppercase tracking-wide" for="password">
+          Password
+        </label>
+        <input 
+          type="password" 
+          id="password" 
+          class="bg-white px-4 py-3.5 border-2 border-transparent focus:border-[#F9D057] rounded-xl focus:outline-none focus:ring-[#F9D057]/30 focus:ring-2 w-full font-medium text-[#2E1A11] transition-all duration-300 placeholder-gray-400" 
+          placeholder="" 
+          required
+        >
+      </div>
+      
+      <button 
+        type="submit" 
+        class="bg-[#F9D057] hover:bg-[#F5B01E] active:bg-[#DDAF26] shadow-lg hover:shadow-xl py-4 rounded-xl w-full font-outfit font-black text-[#2E1A11] text-sm uppercase tracking-wide active:scale-[0.98] transition-all duration-300"
+      >
+        Login
+      </button>
+    </form>
+    
+    <div class="mt-7 pt-6 border-[#FAF5EE]/10 border-t text-center">
+      <a 
+        href="home.html" 
+        class="font-outfit font-semibold text-[#FAF5EE] hover:text-[#F9D057] text-xs uppercase tracking-wide transition-colors duration-300 cursor-pointer"
+      >
+        Kembali ke Home
+      </a>
+    </div>
+  </div>
+  
+  <script src="../assets/js/config.js"></script>
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      const alertContainer = document.getElementById('alert-container');
+      
+      try {
+        const response = await fetch(API_ENDPOINTS.LOGIN, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email, password })
+        });
+        
+        const result = await response.json();
+        
+        if (result.success) {
+          AuthStorage.setToken(result.data.token);
+          AuthStorage.setUser(result.data.user);
+          
+          // Redirect berdasarkan role
+          const role = result.data.user.role;
+          if (role === 'admin') {
+            window.location.href = 'admin.html';
+          } else if (role === 'pramusaji') {
+            window.location.href = 'waiter.html';
+          } else if (role === 'koki') {
+            window.location.href = 'chef.html';
+          }
+        } else {
+          alertContainer.innerHTML = `
+            <div class="flex items-center gap-3 bg-red-950/60 px-4 py-3 border border-red-700 rounded-xl font-semibold text-red-200 text-xs leading-relaxed">
+              <span>⚠️</span>
+              <span class="flex-1">${result.message}</span>
+            </div>
+          `;
+        }
+      } catch (error) {
+        alertContainer.innerHTML = `
+          <div class="flex items-center gap-3 bg-red-950/60 px-4 py-3 border border-red-700 rounded-xl font-semibold text-red-200 text-xs leading-relaxed">
+            <span>⚠️</span>
+            <span class="flex-1">Terjadi kesalahan. Silakan coba lagi.</span>
+          </div>
+        `;
+      }
+    });
+  </script>
+</body>
+</html>
