@@ -31,15 +31,21 @@ INSERT INTO menus VALUES
 DROP TABLE IF EXISTS orders;
 CREATE TABLE orders (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    order_token VARCHAR(50) NOT NULL,
+    order_token VARCHAR(50) NOT NULL UNIQUE,
     table_number INT NOT NULL,
+    customer_location TEXT,
+    customer_latitude DECIMAL(10,8),
+    customer_longitude DECIMAL(11,8),
     status VARCHAR(50) DEFAULT 'baru',
     total_price DECIMAL(10,2) DEFAULT 0,
     payment_method VARCHAR(50) DEFAULT 'cash',
     payment_proof TEXT,
     payment_status VARCHAR(50) DEFAULT 'pending',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+    updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_order_token (order_token),
+    INDEX idx_status (status),
+    INDEX idx_created_at (created_at)
 );
 
 INSERT INTO orders VALUES

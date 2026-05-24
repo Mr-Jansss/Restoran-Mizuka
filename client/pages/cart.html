@@ -101,10 +101,12 @@
               <input 
                 type="text" 
                 id="orderLocation" 
-                class="bg-[#FAF5EE] opacity-80 py-3 pr-4 pl-10 border-2 border-transparent focus:border-[#DDAF26] rounded-2xl focus:outline-none focus:ring-[#DDAF26]/20 focus:ring-2 w-full font-medium text-[#2E1A11] transition-all duration-300" 
-                value="Mizuka Cilacap, jl. Tidar no 69" 
+                class="bg-[#FAF5EE] opacity-80 py-3 pr-4 pl-10 border-2 border-transparent focus:border-[#DDAF26] rounded-2xl focus:outline-none focus:ring-[#DDAF26]/20 focus:ring-2 w-full font-medium text-[#2E1A11] text-sm transition-all duration-300" 
+                value="Mendeteksi lokasi..." 
                 disabled
               >
+              <input type="hidden" id="customerLatitude">
+              <input type="hidden" id="customerLongitude">
             </div>
           </div>
 
@@ -167,6 +169,101 @@
   <script>
     renderNavbar('public');
     renderFooter();
+    
+    // ===== GEOLOCATION AUTO-DETECT =====
+    let userLocation = {
+      address: null,
+      latitude: null,
+      longitude: null,
+      detected: false
+    };
+    
+    // Request location permission on page load
+    async function detectUserLocation() {
+      const locationInput = document.getElementById('orderLocation');
+      const latInput = document.getElementById('customerLatitude');
+      const lonInput = document.getElementById('customerLongitude');
+      
+      if (!navigator.geolocation) {
+        locationInput.value = 'Browser tidak mendukung geolokasi';
+        locationInput.classList.add('border-red-500');
+        showCustomAlert('Browser Anda tidak mendukung deteksi lokasi. Silakan gunakan browser modern.', 'error');
+        return;
+      }
+      
+      locationInput.value = 'Mendeteksi lokasi Anda...';
+      
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          const lat = position.coords.latitude;
+          const lon = position.coords.longitude;
+          
+          console.log('Location detected:', { lat, lon });
+          
+          // Save coordinates
+          userLocation.latitude = lat;
+          userLocation.longitude = lon;
+          latInput.value = lat;
+          lonInput.value = lon;
+          
+          // Reverse geocoding using Nominatim (OpenStreetMap)
+          try {
+            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1`);
+            const data = await response.json();
+            
+            console.log('Geocoding result:', data);
+            
+            // Format address
+            const address = data.display_name || `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
+            userLocation.address = address;
+            userLocation.detected = true;
+            
+            locationInput.value = address;
+            locationInput.classList.remove('border-red-500');
+            locationInput.classList.add('border-green-500');
+            
+            console.log('Location successfully detected:', userLocation);
+          } catch (error) {
+            console.error('Geocoding error:', error);
+            // Fallback to coordinates if geocoding fails
+            const fallbackAddress = `Lat: ${lat.toFixed(6)}, Lon: ${lon.toFixed(6)}`;
+            userLocation.address = fallbackAddress;
+            userLocation.detected = true;
+            locationInput.value = fallbackAddress;
+            locationInput.classList.add('border-green-500');
+          }
+        },
+        (error) => {
+          console.error('Geolocation error:', error);
+          
+          let errorMessage = 'Gagal mendeteksi lokasi';
+          
+          switch(error.code) {
+            case error.PERMISSION_DENIED:
+              errorMessage = 'Izin lokasi ditolak. Aktifkan lokasi untuk melanjutkan.';
+              break;
+            case error.POSITION_UNAVAILABLE:
+              errorMessage = 'Informasi lokasi tidak tersedia';
+              break;
+            case error.TIMEOUT:
+              errorMessage = 'Waktu deteksi lokasi habis';
+              break;
+          }
+          
+          locationInput.value = errorMessage;
+          locationInput.classList.add('border-red-500');
+          showCustomAlert(errorMessage + ' Anda harus mengaktifkan lokasi untuk melakukan pemesanan.', 'error');
+        },
+        {
+          enableHighAccuracy: true,
+          timeout: 10000,
+          maximumAge: 0
+        }
+      );
+    }
+    
+    // Detect location on page load
+    detectUserLocation();
     
     function displayCart() {
       const items = Cart.getItems();
@@ -262,14 +359,21 @@
     document.getElementById('checkoutForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       
-      // Ambil items PERTAMA sebelum validasi apapun
+      // Validasi lokasi PERTAMA sebelum apapun
+      if (!userLocation.detected || !userLocation.latitude || !userLocation.longitude) {
+        showCustomAlert('Lokasi Anda belum terdeteksi! Mohon aktifkan lokasi dan refresh halaman.', 'error');
+        return;
+      }
+      
+      // Ambil items KEDUA setelah validasi lokasi
       const items = Cart.getItems();
       console.log('=== FORM SUBMIT START ===');
+      console.log('User location:', userLocation);
       console.log('Cart items at submit:', items);
       console.log('Cart count:', Cart.getCount());
       console.log('LocalStorage cart:', localStorage.getItem('cart'));
       
-      // Validasi items PERTAMA
+      // Validasi items
       if (!items || items.length === 0) {
         console.error('ERROR: Cart is empty at submit!');
         showCustomAlert('Keranjang kosong! Silakan tambahkan menu terlebih dahulu.', 'error');
@@ -292,6 +396,9 @@
       const orderData = {
         table_number: parseInt(tableNumber),
         payment_method: paymentMethod,
+        customer_location: userLocation.address,
+        customer_latitude: userLocation.latitude,
+        customer_longitude: userLocation.longitude,
         items: items.map(item => ({
           menu_id: item.menu.id,
           quantity: item.quantity,
@@ -326,6 +433,7 @@
           console.log('✅ Order SUCCESS!');
           console.log('Order token:', result.data.order_token);
           console.log('Table number:', result.data.table_number);
+          console.log('Customer location:', result.data.customer_location);
           console.log('Total price:', result.data.total_price);
           
           // Clear cart HANYA setelah berhasil

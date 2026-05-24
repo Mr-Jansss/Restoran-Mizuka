@@ -385,55 +385,119 @@ function showCustomConfirm(message, title = 'Konfirmasi', onConfirm, onCancel) {
   });
 }
 
-// Keep the old showAlert for backward compatibility (toast notifications)
+// Big Center Toast Notification - Perfect for "Added to Cart" messages
 function showAlert(message, type = 'info') {
-  // Check if active container exists, otherwise create it
-  let toastContainer = document.getElementById('toast-container');
-  if (!toastContainer) {
-    toastContainer = document.createElement('div');
-    toastContainer.id = 'toast-container';
-    toastContainer.className = 'fixed top-6 right-6 z-[100] flex flex-col gap-3 w-full max-w-sm pointer-events-none';
-    document.body.appendChild(toastContainer);
+  // Remove existing center toast if any
+  const existingToast = document.getElementById('center-toast');
+  if (existingToast) {
+    existingToast.remove();
   }
-  
-  const toast = document.createElement('div');
+
   // Styling based on alert type
-  let typeClasses = 'bg-[#FAF5EE] border-l-4 border-blue-500 text-[#2E1A11]';
+  let bgColor = '#FAF5EE';
+  let borderColor = '#3a86ff';
+  let textColor = '#2E1A11';
   let icon = 'ℹ️';
+  let iconBg = '#3a86ff';
   
   if (type === 'success') {
-    typeClasses = 'bg-[#E8F5E9] border-l-4 border-[#16A34A] text-[#1B5E20]';
+    bgColor = '#E8F5E9';
+    borderColor = '#16A34A';
+    textColor = '#1B5E20';
     icon = '✅';
+    iconBg = '#16A34A';
   } else if (type === 'error' || type === 'danger') {
-    typeClasses = 'bg-red-50 border-l-4 border-red-600 text-red-900';
-    icon = '⚠️';
+    bgColor = '#FFEBEE';
+    borderColor = '#D32F2F';
+    textColor = '#B71C1C';
+    icon = '❌';
+    iconBg = '#D32F2F';
   } else if (type === 'warning') {
-    typeClasses = 'bg-yellow-50 border-l-4 border-[#DDAF26] text-yellow-900';
-    icon = '🔔';
+    bgColor = '#FFF9E6';
+    borderColor = '#DDAF26';
+    textColor = '#8B6914';
+    icon = '⚠️';
+    iconBg = '#DDAF26';
   }
-  
-  toast.className = `flex items-start gap-3 p-4 rounded-xl shadow-lg border border-[#4A2C1B]/10 pointer-events-auto transform translate-x-12 opacity-0 transition-all duration-300 ${typeClasses}`;
-  
-  toast.innerHTML = `
-    <span class="text-lg leading-none">${icon}</span>
-    <div class="flex-1 font-sans text-xs font-semibold leading-relaxed">${message}</div>
-    <button class="text-current opacity-40 hover:opacity-100 transition-opacity duration-300 text-sm font-bold focus:outline-none" onclick="this.parentElement.remove()">&times;</button>
+
+  // Create big center toast with inline styles for maximum compatibility
+  const toastHTML = `
+    <div id="center-toast" style="
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%) scale(0.8);
+      z-index: 9999;
+      opacity: 0;
+      transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      pointer-events: none;
+    ">
+      <div style="
+        background: ${bgColor};
+        border: 3px solid ${borderColor};
+        border-radius: 24px;
+        padding: 32px 40px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        min-width: 320px;
+        max-width: 500px;
+        text-align: center;
+      ">
+        <!-- Big Icon -->
+        <div style="
+          width: 100px;
+          height: 100px;
+          background: ${iconBg};
+          border-radius: 50%;
+          margin: 0 auto 20px auto;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-size: 56px;
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+          animation: bounceIn 0.6s ease;
+        ">
+          ${icon}
+        </div>
+        
+        <!-- Message -->
+        <p style="
+          margin: 0;
+          color: ${textColor};
+          font-size: 20px;
+          font-weight: 700;
+          line-height: 1.4;
+          font-family: 'Plus Jakarta Sans', sans-serif;
+        ">${message}</p>
+      </div>
+    </div>
+
+    <style>
+      @keyframes bounceIn {
+        0% { transform: scale(0); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
+      }
+    </style>
   `;
-  
-  toastContainer.appendChild(toast);
-  
-  // Animate toast sliding in
+
+  // Add to body
+  document.body.insertAdjacentHTML('beforeend', toastHTML);
+
+  const toast = document.getElementById('center-toast');
+
+  // Animate in
   setTimeout(() => {
-    toast.classList.remove('translate-x-12', 'opacity-0');
-    toast.classList.add('translate-x-0', 'opacity-100');
+    toast.style.opacity = '1';
+    toast.style.transform = 'translate(-50%, -50%) scale(1)';
+    toast.style.pointerEvents = 'auto';
   }, 10);
-  
-  // Auto remove after 4.5 seconds
+
+  // Auto remove after 2.5 seconds
   setTimeout(() => {
-    toast.classList.remove('translate-x-0', 'opacity-100');
-    toast.classList.add('translate-x-12', 'opacity-0');
+    toast.style.opacity = '0';
+    toast.style.transform = 'translate(-50%, -50%) scale(0.8)';
     setTimeout(() => {
       toast.remove();
-    }, 300);
-  }, 4500);
+    }, 400);
+  }, 2500);
 }

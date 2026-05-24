@@ -2,7 +2,7 @@ const db = require('../config/db');
 const { generateOrderToken } = require('../utils/uuid');
 
 class OrderService {
-  async createOrder(tableNumber, items, paymentMethod = 'cash') {
+  async createOrder(tableNumber, items, paymentMethod = 'cash', customerLocation = null, customerLatitude = null, customerLongitude = null) {
     const connection = await db.getConnection();
     
     try {
@@ -11,10 +11,10 @@ class OrderService {
       const orderToken = await generateOrderToken();
       const paymentStatus = paymentMethod === 'cash' ? 'verified' : 'pending';
       
-      // Insert order with all required fields
+      // Insert order with all required fields including location
       const [orderResult] = await connection.query(
-        'INSERT INTO orders (order_token, table_number, status, payment_method, payment_status, total_price) VALUES (?, ?, ?, ?, ?, ?)',
-        [orderToken, tableNumber, 'baru', paymentMethod, paymentStatus, 0]
+        'INSERT INTO orders (order_token, table_number, customer_location, customer_latitude, customer_longitude, status, payment_method, payment_status, total_price) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [orderToken, tableNumber, customerLocation, customerLatitude, customerLongitude, 'baru', paymentMethod, paymentStatus, 0]
       );
 
       const orderId = orderResult.insertId;
@@ -51,6 +51,7 @@ class OrderService {
         order_id: orderId,
         order_token: orderToken,
         table_number: tableNumber,
+        customer_location: customerLocation,
         total_price: totalPrice,
         payment_method: paymentMethod,
         payment_status: paymentStatus
@@ -65,7 +66,8 @@ class OrderService {
 
   async getOrderByToken(orderToken) {
     const [orders] = await db.query(
-      `SELECT o.id, o.order_token, o.table_number, o.status, o.total_price, o.created_at,
+      `SELECT o.id, o.order_token, o.table_number, o.customer_location, o.customer_latitude, o.customer_longitude,
+              o.status, o.total_price, o.created_at,
               o.payment_method, o.payment_proof, o.payment_status,
               oi.id as item_id, oi.quantity, oi.price, oi.subtotal, oi.notes,
               m.name as menu_name, m.category
@@ -85,6 +87,9 @@ class OrderService {
       id: orders[0].id,
       order_token: orders[0].order_token,
       table_number: orders[0].table_number,
+      customer_location: orders[0].customer_location,
+      customer_latitude: orders[0].customer_latitude,
+      customer_longitude: orders[0].customer_longitude,
       status: orders[0].status,
       total_price: orders[0].total_price,
       payment_method: orders[0].payment_method,
@@ -113,7 +118,7 @@ class OrderService {
 
   async getAllOrders() {
     const [orders] = await db.query(
-      `SELECT o.id, o.order_token, o.table_number, o.status, o.total_price, o.created_at,
+      `SELECT o.id, o.order_token, o.table_number, o.customer_location, o.status, o.total_price, o.created_at,
               o.payment_method, o.payment_status,
               COUNT(oi.id) as item_count
        FROM orders o
@@ -126,7 +131,7 @@ class OrderService {
 
   async getOrdersByStatus(status) {
     const [orders] = await db.query(
-      `SELECT o.id, o.order_token, o.table_number, o.status, o.total_price, o.created_at,
+      `SELECT o.id, o.order_token, o.table_number, o.customer_location, o.status, o.total_price, o.created_at,
               o.payment_method, o.payment_status,
               COUNT(oi.id) as item_count
        FROM orders o
@@ -141,7 +146,8 @@ class OrderService {
 
   async getOrderDetails(orderId) {
     const [orders] = await db.query(
-      `SELECT o.id, o.order_token, o.table_number, o.status, o.total_price, o.created_at,
+      `SELECT o.id, o.order_token, o.table_number, o.customer_location, o.customer_latitude, o.customer_longitude,
+              o.status, o.total_price, o.created_at,
               o.payment_method, o.payment_proof, o.payment_status,
               oi.id as item_id, oi.quantity, oi.price, oi.subtotal, oi.notes,
               m.name as menu_name, m.category
@@ -161,6 +167,9 @@ class OrderService {
       id: orders[0].id,
       order_token: orders[0].order_token,
       table_number: orders[0].table_number,
+      customer_location: orders[0].customer_location,
+      customer_latitude: orders[0].customer_latitude,
+      customer_longitude: orders[0].customer_longitude,
       status: orders[0].status,
       total_price: orders[0].total_price,
       payment_method: orders[0].payment_method,
@@ -204,17 +213,42 @@ class OrderService {
   }
 
   async verifyPayment(orderId, isApproved) {
-    const newStatus = isApproved ? 'verified' : 'rejected';
-    const [result] = await db.query(
-      'UPDATE orders SET payment_status = ? WHERE id = ?',
-      [newStatus, orderId]
-    );
-    return result.affectedRows > 0;
+    const connection = await db.getConnection();
+    
+    try {
+      await connection.beginTransaction();
+      
+      const newStatus = isApproved ? 'verified' : 'rejected';
+      
+      // Update payment status
+      await connection.query(
+        'UPDATE orders SET payment_status = ? WHERE id = ?',
+        [newStatus, orderId]
+      );
+      
+      // Jika payment disetujui, hapus data lokasi untuk hemat database
+      if (isApproved) {
+        await connection.query(
+          'UPDATE orders SET customer_location = NULL, customer_latitude = NULL, customer_longitude = NULL WHERE id = ?',
+          [orderId]
+        );
+        console.log(`✅ Payment verified for order #${orderId}, location data cleared for privacy`);
+      }
+      
+      await connection.commit();
+      return true;
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally {
+      connection.release();
+    }
   }
 
   async getPendingPayments() {
     const [orders] = await db.query(
-      `SELECT o.id, o.order_token, o.table_number, o.total_price, o.payment_proof, o.created_at,
+      `SELECT o.id, o.order_token, o.table_number, o.customer_location, o.customer_latitude, o.customer_longitude,
+              o.total_price, o.payment_proof, o.created_at,
               COUNT(oi.id) as item_count
        FROM orders o
        LEFT JOIN order_items oi ON o.id = oi.order_id

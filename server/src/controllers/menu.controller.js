@@ -37,17 +37,27 @@ class MenuController {
 
   async createMenu(req, res) {
     try {
+      console.log('=== CREATE MENU CONTROLLER START ===');
       const { name, description, price, category, subcategory } = req.body;
+
+      console.log('📝 Request body:', req.body);
+      console.log('📸 Request file:', req.file);
 
       if (!name || !price || !category) {
         return error(res, 'Nama, harga, dan kategori harus diisi', 400);
       }
 
       const imageUrl = req.file ? `/uploads/menus/${req.file.filename}` : null;
+      console.log('🖼️ Image URL to save:', imageUrl);
+      
       const menuId = await menuService.createMenu(name, description, price, category, subcategory || null, imageUrl);
+
+      console.log('✅ Menu created with ID:', menuId);
+      console.log('=== CREATE MENU CONTROLLER END ===');
 
       return success(res, { id: menuId }, 'Menu berhasil ditambahkan', 201);
     } catch (err) {
+      console.error('❌ Error in createMenu:', err);
       return error(res, err.message, 500);
     }
   }

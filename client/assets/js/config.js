@@ -111,8 +111,13 @@ async function apiRequest(url, options = {}) {
     headers['Authorization'] = `Bearer ${token}`;
   }
   
+  // PENTING: Jangan set Content-Type untuk FormData
+  // Browser akan otomatis set dengan boundary yang benar
   if (!(options.body instanceof FormData)) {
     headers['Content-Type'] = 'application/json';
+  } else {
+    // Hapus Content-Type jika ada, biar browser yang handle
+    delete headers['Content-Type'];
   }
   
   const response = await fetch(url, {

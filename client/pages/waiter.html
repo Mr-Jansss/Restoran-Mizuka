@@ -9,71 +9,71 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
-      background-color: #F5EFE6;
+      background-color: #fffbe9;
       font-family: 'Plus Jakarta Sans', sans-serif;
     }
     .stat-card {
       border-left: 6px solid;
       background: linear-gradient(135deg, #FFFEF9 0%, #F9F6F0 100%);
-      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      box-shadow: 0 4px 6px rgba(74, 50, 25, 0.1);
     }
     .tab-btn {
-      color: #4A2C1B;
+      color: #4a3219;
       border-bottom: 3px solid transparent;
     }
     .tab-btn.active {
-      color: #16A34A;
-      border-bottom-color: #16A34A;
+      color: #0f930f;
+      border-bottom-color: #0f930f;
     }
     .tab-btn:hover {
-      color: #16A34A;
+      color: #0f930f;
     }
-    .stat-card-red { border-left-color: #DC2626; }
-    .stat-card-blue { border-left-color: #3B82F6; }
-    .stat-card-orange { border-left-color: #F59E0B; }
-    .stat-card-green { border-left-color: #16A34A; }
+    .stat-card-red { border-left-color: #c92d2d; }
+    .stat-card-blue { border-left-color: #ffd733; }
+    .stat-card-orange { border-left-color: #ed6b0a; }
+    .stat-card-green { border-left-color: #0f930f; }
   </style>
 </head>
 <body class="min-h-screen">
   <!-- Header Navigation -->
-  <header class="bg-[#F5EFE6] shadow-md border-[#5A3C2B] border-b-4">
-    <div class="mx-auto px-4 sm:px-6 lg:px-8 py-4 max-w-7xl">
+  <header style="background: linear-gradient(135deg, #4A2C1B 0%, #2E1A11 100%); padding: 1.5rem 2rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15); position: sticky; top: 0; z-index: 1000;">
+    <div class="mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
       <div class="flex justify-between items-center">
         <div class="flex items-center gap-3">
-          <img src="../assets/img/logo-toko.png" alt="Logo" class="w-12 h-12 object-contain" onerror="this.style.display='none'">
+          <img src="../assets/img/logo-toko.png" alt="Logo" class="border-[#ffd733] border-[3px] rounded-full w-12 h-12 object-cover" onerror="this.style.display='none'">
           <div>
-            <h1 class="font-outfit font-black text-[#2E1A11] text-xl uppercase tracking-wide">RESTORAN</h1>
-            <h2 class="font-outfit font-black text-[#2E1A11] text-xl uppercase tracking-wide">MIZUKA <span class="font-semibold text-[#4A2C1B] text-sm">- Pramusaji</span></h2>
+            <h1 class="font-outfit font-black text-[#fffbe9] text-xl uppercase tracking-wide">RESTORAN MIZUKA</h1>
+            <h2 class="font-outfit font-medium text-[#ffd733] text-sm">- Pramusaji</h2>
           </div>
         </div>
         <div class="flex items-center gap-4">
-          <a href="waiter.html" class="font-outfit font-bold text-[#2E1A11] hover:text-[#DDAF26] text-sm transition-colors">Dashboard</a>
-          <button type="button" onclick="handleLogout()" class="font-outfit font-bold text-[#2E1A11] hover:text-red-600 text-sm transition-colors cursor-pointer">Logout</button>
+          <a href="waiter.html" class="font-outfit font-bold text-[#fffbe9] hover:text-[#ffd733] text-sm transition-colors">Dashboard</a>
+          <button type="button" onclick="handleLogout()" class="bg-[#aa0029] hover:bg-[#8a0021] px-4 py-2 rounded-lg font-outfit font-bold text-white text-sm transition-all cursor-pointer">Logout</button>
         </div>
       </div>
     </div>
   </header>
 
   <main class="mx-auto px-4 sm:px-6 lg:px-8 py-8 max-w-7xl">
-    <h1 class="mb-8 font-outfit font-black text-[#4A2C1B] text-3xl text-center tracking-wide">Dashboard Pramusaji</h1>
+    <h1 class="mb-8 font-outfit font-black text-[#4a3219] text-3xl text-center tracking-wide">Dashboard Pramusaji</h1>
 
     <!-- Stats Grid -->
     <div class="gap-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mb-8">
       <div class="shadow-md p-6 rounded-2xl stat-card stat-card-red">
-        <h3 id="stat-baru" class="mb-2 font-outfit font-black text-[#DC2626] text-5xl">0</h3>
-        <p class="font-outfit font-bold text-[#2E1A11] text-sm uppercase tracking-wide">Pesanan Baru</p>
+        <h3 id="stat-baru" class="mb-2 font-outfit font-black text-[#c92d2d] text-5xl">0</h3>
+        <p class="font-outfit font-bold text-[#4a3219] text-sm uppercase tracking-wide">Pesanan Baru</p>
       </div>
       <div class="shadow-md p-6 rounded-2xl stat-card stat-card-blue">
-        <h3 id="stat-dikonfirmasi" class="mb-2 font-outfit font-black text-[#3B82F6] text-5xl">0</h3>
-        <p class="font-outfit font-bold text-[#2E1A11] text-sm uppercase tracking-wide">Dikonfirmasi</p>
+        <h3 id="stat-dikonfirmasi" class="mb-2 font-outfit font-black text-[#ffd733] text-5xl">0</h3>
+        <p class="font-outfit font-bold text-[#4a3219] text-sm uppercase tracking-wide">Dikonfirmasi</p>
       </div>
       <div class="shadow-md p-6 rounded-2xl stat-card stat-card-orange">
-        <h3 id="stat-dimasak" class="mb-2 font-outfit font-black text-[#F59E0B] text-5xl">0</h3>
-        <p class="font-outfit font-bold text-[#2E1A11] text-sm uppercase tracking-wide">Sedang Dimasak</p>
+        <h3 id="stat-dimasak" class="mb-2 font-outfit font-black text-[#ed6b0a] text-5xl">0</h3>
+        <p class="font-outfit font-bold text-[#4a3219] text-sm uppercase tracking-wide">Sedang Dimasak</p>
       </div>
       <div class="shadow-md p-6 rounded-2xl stat-card stat-card-green">
-        <h3 id="stat-siap" class="mb-2 font-outfit font-black text-[#16A34A] text-5xl">0</h3>
-        <p class="font-outfit font-bold text-[#2E1A11] text-sm uppercase tracking-wide">Siap Saji</p>
+        <h3 id="stat-siap" class="mb-2 font-outfit font-black text-[#0f930f] text-5xl">0</h3>
+        <p class="font-outfit font-bold text-[#4a3219] text-sm uppercase tracking-wide">Siap Saji</p>
       </div>
     </div>
 
@@ -86,7 +86,7 @@
     <!-- Tab: Pesanan Diterima -->
     <div id="tab-orders" class="tab-content">
       <div class="bg-[#FFFEF9] shadow-lg p-6 border border-[#4A2C1B]/10 rounded-3xl">
-        <h3 class="mb-6 font-outfit font-black text-[#16A34A] text-lg uppercase tracking-wide">Pesanan Baru</h3>
+        <h3 class="mb-6 font-outfit font-black text-[#0f930f] text-lg uppercase tracking-wide">Pesanan Baru</h3>
         <div id="loading" class="py-8 text-[#2E1A11]/60 text-center">Memuat pesanan...</div>
         <div id="error-message" class="hidden py-4 text-red-600 text-center"></div>
         <div id="orders-container"></div>
@@ -96,7 +96,7 @@
     <!-- Tab: Verifikasi Pembayaran -->
     <div id="tab-payments" class="hidden tab-content">
       <div class="bg-[#FFFEF9] shadow-lg p-6 border border-[#4A2C1B]/10 rounded-3xl">
-        <h3 class="mb-6 font-outfit font-black text-[#16A34A] text-lg uppercase tracking-wide">Verifikasi Pembayaran QRIS</h3>
+        <h3 class="mb-6 font-outfit font-black text-[#0f930f] text-lg uppercase tracking-wide">Verifikasi Pembayaran QRIS</h3>
         <div id="payments-loading" class="py-8 text-[#2E1A11]/60 text-center">Memuat pembayaran...</div>
         <div id="payments-container"></div>
       </div>
@@ -198,7 +198,7 @@
       table.innerHTML = `
         <table class="w-full">
           <thead>
-            <tr class="bg-[#16A34A] text-[#FAF5EE]">
+            <tr class="bg-[#4a3219] text-[#fffbe9]">
               <th class="px-4 py-3 font-outfit font-bold text-xs text-left uppercase tracking-wide">Kode</th>
               <th class="px-4 py-3 font-outfit font-bold text-xs text-left uppercase tracking-wide">Meja</th>
               <th class="px-4 py-3 font-outfit font-bold text-xs text-left uppercase tracking-wide">Total</th>
@@ -226,9 +226,9 @@
           <td class="px-4 py-4 font-outfit font-bold text-sm">${formatCurrency(order.total_price)}</td>
           <td class="px-4 py-4 font-sans text-xs">${formatDate(order.created_at)}</td>
           <td class="space-x-2 px-4 py-4 text-center">
-            <button class="bg-[#16A34A] hover:bg-[#15803D] px-4 py-2 rounded-lg font-outfit font-bold text-white text-xs uppercase transition-all" onclick="viewOrder(${order.id})">Detail</button>
-            <button class="bg-[#F59E0B] hover:bg-[#D97706] px-4 py-2 rounded-lg font-outfit font-bold text-white text-xs uppercase transition-all" onclick="confirmOrder(${order.id})">Konfirmasi</button>
-            <button class="bg-[#DC2626] hover:bg-[#B91C1C] px-4 py-2 rounded-lg font-outfit font-bold text-white text-xs uppercase transition-all" onclick="cancelOrder(${order.id})">Batalkan</button>
+            <button class="bg-[#ffd733] hover:bg-[#f0c820] px-4 py-2 rounded-lg font-outfit font-bold text-[#4a3219] text-xs uppercase transition-all" onclick="viewOrder(${order.id})">Detail</button>
+            <button class="bg-[#0f930f] hover:bg-[#0d7d0d] px-4 py-2 rounded-lg font-outfit font-bold text-white text-xs uppercase transition-all" onclick="confirmOrder(${order.id})">Konfirmasi</button>
+            <button class="bg-[#aa0029] hover:bg-[#8a0021] px-4 py-2 rounded-lg font-outfit font-bold text-white text-xs uppercase transition-all" onclick="cancelOrder(${order.id})">Batalkan</button>
           </td>
         `;
         tbody.appendChild(tr);
@@ -256,6 +256,28 @@
           const paymentMethod = order.payment_method || 'cash';
           const showPaymentStatus = paymentMethod !== 'cash';
           
+          // Format location display
+          let locationHtml = '';
+          if (order.customer_location) {
+            const shortLocation = order.customer_location.length > 80 
+              ? order.customer_location.substring(0, 80) + '...' 
+              : order.customer_location;
+            
+            const mapsUrl = order.customer_latitude && order.customer_longitude 
+              ? `https://www.google.com/maps?q=${order.customer_latitude},${order.customer_longitude}`
+              : null;
+            
+            locationHtml = `
+              <div class="bg-blue-50 p-3 border border-blue-200 rounded-xl">
+                <p class="mb-1 font-outfit font-bold text-sm">
+                  <span class="text-[#2E1A11]/60">📍 Lokasi Pelanggan:</span>
+                </p>
+                <p class="mb-2 text-[#2E1A11]/80 text-xs">${shortLocation}</p>
+                ${mapsUrl ? `<a href="${mapsUrl}" target="_blank" class="inline-block bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded-lg font-bold text-white text-xs transition-colors">Buka di Maps</a>` : ''}
+              </div>
+            `;
+          }
+          
           const content = `
             <div class="space-y-4">
               <div class="bg-[#FAF5EE] shadow-inner mb-4 p-4 border-[#DDAF26] border-2 rounded-2xl text-center">
@@ -263,6 +285,7 @@
                 <h2 class="font-outfit font-extrabold text-[#DDAF26] text-4xl uppercase tracking-wider">${order.order_token}</h2>
               </div>
               <p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Nomor Meja:</span> ${order.table_number}</p>
+              ${locationHtml}
               <p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Status:</span> <span class="bg-[#16A34A] px-3 py-1 rounded-full text-white text-xs uppercase">${getStatusText(order.status)}</span></p>
               <p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Metode Bayar:</span> <span class="uppercase">${paymentMethod}</span></p>
               ${showPaymentStatus ? `<p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Status Bayar:</span> <span class="px-2 py-1 rounded ${order.payment_status === 'verified' ? 'bg-green-100 text-green-800' : 'bg-yellow-100 text-yellow-800'} text-xs uppercase">${order.payment_status === 'verified' ? 'Lunas' : 'Pending'}</span></p>` : ''}
@@ -357,6 +380,28 @@
 
       let html = '';
       payments.forEach(payment => {
+        // Format location display
+        let locationHtml = '';
+        if (payment.customer_location) {
+          const shortLocation = payment.customer_location.length > 60 
+            ? payment.customer_location.substring(0, 60) + '...' 
+            : payment.customer_location;
+          
+          const mapsUrl = payment.customer_latitude && payment.customer_longitude 
+            ? `https://www.google.com/maps?q=${payment.customer_latitude},${payment.customer_longitude}`
+            : null;
+          
+          locationHtml = `
+            <div class="bg-blue-50 mt-3 p-3 border border-blue-200 rounded-xl">
+              <p class="mb-1 font-outfit font-bold text-xs">
+                <span class="text-[#2E1A11]/60">📍 Lokasi Pelanggan:</span>
+              </p>
+              <p class="mb-2 text-[#2E1A11]/80 text-xs">${shortLocation}</p>
+              ${mapsUrl ? `<a href="${mapsUrl}" target="_blank" class="inline-block bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded-lg font-bold text-white text-xs transition-colors">Buka di Maps</a>` : ''}
+            </div>
+          `;
+        }
+        
         html += `
           <div class="bg-white shadow-sm mb-4 p-6 border border-[#4A2C1B]/10 rounded-2xl">
             <div class="gap-6 grid grid-cols-1 md:grid-cols-2">
@@ -365,11 +410,12 @@
                 <p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Token:</span> ${payment.order_token}</p>
                 <p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Total:</span> ${formatCurrency(payment.total_price)}</p>
                 <p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Waktu:</span> ${formatDate(payment.created_at)}</p>
+                ${locationHtml}
               </div>
               <div class="text-center">
                 ${payment.payment_proof ? `
                   <div class="inline-block bg-white p-4 border-[#4A2C1B]/20 border-2 rounded-xl">
-                    <h5 class="mb-3 font-outfit font-black text-[#2E1A11] text-sm uppercase tracking-wide">Contoh Bukti Transfer</h5>
+                    <h5 class="mb-3 font-outfit font-black text-[#2E1A11] text-sm uppercase tracking-wide">Bukti Transfer</h5>
                     <img src="${payment.payment_proof}" alt="Bukti Pembayaran" class="shadow-md rounded-lg max-w-[200px] h-auto cursor-pointer" onclick="window.open('${payment.payment_proof}', '_blank')">
                     <p class="mt-2 text-[#2E1A11]/60 text-xs">Klik untuk memperbesar</p>
                   </div>
@@ -377,8 +423,8 @@
               </div>
             </div>
             <div class="flex gap-3 mt-6 pt-6 border-[#4A2C1B]/10 border-t">
-              <button type="button" class="flex-1 bg-[#16A34A] hover:bg-[#15803D] px-6 py-3 rounded-xl font-outfit font-bold text-white text-sm uppercase tracking-wide transition-all" onclick="verifyPayment(${payment.id}, true)">Setujui</button>
-              <button type="button" class="flex-1 bg-[#DC2626] hover:bg-[#B91C1C] px-6 py-3 rounded-xl font-outfit font-bold text-white text-sm uppercase tracking-wide transition-all" onclick="verifyPayment(${payment.id}, false)">Tolak</button>
+              <button type="button" class="flex-1 bg-[#0f930f] hover:bg-[#0d7d0d] px-6 py-3 rounded-xl font-outfit font-bold text-white text-sm uppercase tracking-wide transition-all" onclick="verifyPayment(${payment.id}, true)">Setujui</button>
+              <button type="button" class="flex-1 bg-[#aa0029] hover:bg-[#8a0021] px-6 py-3 rounded-xl font-outfit font-bold text-white text-sm uppercase tracking-wide transition-all" onclick="verifyPayment(${payment.id}, false)">Tolak</button>
             </div>
           </div>
         `;

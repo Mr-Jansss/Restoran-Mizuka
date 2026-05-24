@@ -29,20 +29,20 @@
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background-color: #F5F5DC;
+      background-color: #fffbe9;
     }
 
     .stat-card {
       background: #FFFEF0;
       border-radius: 12px;
       padding: 1.5rem;
-      box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+      box-shadow: 0 2px 4px rgba(74, 50, 25, 0.08);
     }
 
-    .stat-card.red { border-left: 4px solid #DC2626; }
-    .stat-card.green { border-left: 4px solid #16A34A; }
-    .stat-card.orange { border-left: 4px solid #EA580C; }
-    .stat-card.blue { border-left: 4px solid #3B82F6; }
+    .stat-card.red { border-left: 5px solid #c92d2d; }
+    .stat-card.green { border-left: 5px solid #0f930f; }
+    .stat-card.orange { border-left: 5px solid #ed6b0a; }
+    .stat-card.blue { border-left: 5px solid #ffd733; }
 
     .tab-button {
       padding: 0.75rem 1.5rem;
@@ -51,17 +51,17 @@
       border-bottom: 3px solid transparent;
       cursor: pointer;
       font-weight: 600;
-      color: #4A2C1B;
+      color: #4a3219;
       transition: all 0.3s;
     }
 
     .tab-button.active {
-      color: #16A34A;
-      border-bottom-color: #16A34A;
+      color: #0f930f;
+      border-bottom-color: #0f930f;
     }
 
     .tab-button:hover:not(.active) {
-      color: #6B4423;
+      color: #ed6b0a;
     }
 
     .tab-content {
@@ -80,7 +80,7 @@
     }
 
     .btn-toggle {
-      background: #EA580C;
+      background: #ed6b0a;
       color: white;
       padding: 0.5rem 1rem;
       border-radius: 6px;
@@ -91,11 +91,11 @@
     }
 
     .btn-toggle:hover {
-      background: #C2410C;
+      background: #d45f08;
     }
 
     .btn-delete {
-      background: #DC2626;
+      background: #aa0029;
       color: white;
       padding: 0.5rem 1rem;
       border-radius: 6px;
@@ -106,12 +106,12 @@
     }
 
     .btn-delete:hover {
-      background: #B91C1C;
+      background: #8a0021;
     }
 
     .badge-available {
-      background: #86EFAC;
-      color: #166534;
+      background: #d4f4dd;
+      color: #0f930f;
       padding: 0.25rem 0.75rem;
       border-radius: 6px;
       font-size: 0.875rem;
@@ -119,8 +119,8 @@
     }
 
     .badge-unavailable {
-      background: #FCA5A5;
-      color: #991B1B;
+      background: #ffe5e5;
+      color: #aa0029;
       padding: 0.25rem 0.75rem;
       border-radius: 6px;
       font-size: 0.875rem;
@@ -134,42 +134,42 @@
 </head>
 <body class="min-h-screen">
   <!-- Header -->
-  <header class="bg-white shadow-sm mb-8">
-    <div class="flex justify-between items-center mx-auto px-4 sm:px-6 lg:px-8 py-4 max-w-7xl">
+  <header style="background: linear-gradient(135deg, #4A2C1B 0%, #2E1A11 100%); padding: 1.5rem 2rem; box-shadow: 0 4px 12px rgba(0,0,0,0.15); position: sticky; top: 0; z-index: 1000;">
+    <div class="flex justify-between items-center mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
       <div class="flex items-center gap-3">
-        <img src="../assets/img/logo-toko.png" alt="Logo" class="w-12 h-12 object-contain">
+        <img src="../assets/img/logo-toko.png" alt="Logo" class="border-[#ffd733] border-[3px] rounded-full w-12 h-12 object-cover">
         <div>
-          <h1 class="font-bold text-brown-dark text-xl">RESTORAN MIZUKA</h1>
-          <p class="text-gray-600 text-sm">- Admin</p>
+          <h1 class="font-bold text-[#fffbe9] text-xl tracking-wide">RESTORAN MIZUKA</h1>
+          <p class="font-medium text-[#ffd733] text-sm">- Admin</p>
         </div>
       </div>
       <div class="flex items-center gap-4">
-        <a href="#" class="font-semibold text-brown-dark hover:text-brown-medium">Dashboard</a>
-        <button type="button" onclick="logout()" class="font-semibold text-brown-dark hover:text-red-600">Logout</button>
+        <a href="#" class="font-semibold text-[#fffbe9] hover:text-[#ffd733] transition-colors">Dashboard</a>
+        <button type="button" onclick="logout()" class="bg-[#aa0029] hover:bg-[#8a0021] px-4 py-2 rounded-lg font-semibold text-white transition-all">Logout</button>
       </div>
     </div>
   </header>
 
   <div class="mx-auto px-4 sm:px-6 lg:px-8 pb-12 max-w-7xl">
     <!-- Page Title -->
-    <h2 class="mb-8 font-bold text-brown-dark text-3xl text-center">Dashboard Admin</h2>
+    <h2 class="mb-8 font-bold text-[#4a3219] text-3xl text-center">Dashboard Admin</h2>
 
     <!-- Stats Cards -->
     <div class="gap-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mb-8">
       <div class="stat-card red">
-        <h3 id="stat-total-orders" class="mb-2 font-bold text-red-600 text-4xl">0</h3>
+        <h3 id="stat-total-orders" class="mb-2 font-bold text-[#c92d2d] text-4xl">0</h3>
         <p class="font-medium text-gray-700 text-sm">Total Pesanan Hari Ini</p>
       </div>
       <div class="stat-card green">
-        <h3 id="stat-revenue" class="mb-2 font-bold text-green-600 text-4xl">Rp 0</h3>
+        <h3 id="stat-revenue" class="mb-2 font-bold text-[#0f930f] text-4xl">Rp 0</h3>
         <p class="font-medium text-gray-700 text-sm">Pendapatan Hari Ini</p>
       </div>
       <div class="stat-card orange">
-        <h3 id="stat-menus" class="mb-2 font-bold text-orange-600 text-4xl">17</h3>
+        <h3 id="stat-menus" class="mb-2 font-bold text-[#ed6b0a] text-4xl">17</h3>
         <p class="font-medium text-gray-700 text-sm">Menu Tersedia</p>
       </div>
       <div class="stat-card blue">
-        <h3 id="stat-users" class="mb-2 font-bold text-blue-500 text-4xl">4</h3>
+        <h3 id="stat-users" class="mb-2 font-bold text-[#ffd733] text-4xl">4</h3>
         <p class="font-medium text-gray-700 text-sm">Total Pengguna</p>
       </div>
     </div>
@@ -186,7 +186,7 @@
     <div id="tab-menus" class="tab-content active">
       <!-- Form Tambah Menu -->
       <div class="mb-8 content-card">
-        <h3 class="mb-6 font-bold text-brown-dark text-xl">Tambah Menu Baru</h3>
+        <h3 class="mb-6 font-bold text-[#4a3219] text-xl">Tambah Menu Baru</h3>
         <form id="menuForm" class="space-y-4">
           <div>
             <label class="block mb-2 font-semibold text-gray-700 text-sm">Nama Menu</label>
@@ -247,7 +247,7 @@
             </div>
           </div>
           <button type="submit"
-            class="bg-green-600 hover:bg-green-700 px-6 py-3 rounded-lg font-bold text-white transition-colors">
+            class="bg-[#0f930f] hover:bg-[#0d7d0d] px-6 py-3 rounded-lg font-bold text-white transition-colors">
             Tambah Menu
           </button>
         </form>
@@ -255,11 +255,11 @@
 
       <!-- Daftar Menu -->
       <div class="content-card">
-        <h3 class="mb-6 font-bold text-brown-dark text-xl">Daftar Menu</h3>
+        <h3 class="mb-6 font-bold text-[#4a3219] text-xl">Daftar Menu</h3>
         <div class="overflow-x-auto">
           <table class="w-full">
             <thead>
-              <tr class="bg-brown-dark text-white">
+              <tr class="bg-[#4a3219] text-white">
                 <th class="px-4 py-3 font-bold text-left">ID</th>
                 <th class="px-4 py-3 font-bold text-left">Nama</th>
                 <th class="px-4 py-3 font-bold text-left">Kategori</th>
@@ -280,7 +280,7 @@
     <div id="tab-users" class="tab-content">
       <!-- Form Tambah User -->
       <div class="mb-8 content-card">
-        <h3 class="mb-6 font-bold text-brown-dark text-xl">Tambah User Baru</h3>
+        <h3 class="mb-6 font-bold text-[#4a3219] text-xl">Tambah User Baru</h3>
         <form id="userForm" class="space-y-4">
           <div>
             <label class="block mb-2 font-semibold text-gray-700 text-sm">Email</label>
@@ -309,7 +309,7 @@
             </div>
           </div>
           <button type="submit"
-            class="bg-green-600 hover:bg-green-700 px-6 py-3 rounded-lg font-bold text-white transition-colors">
+            class="bg-[#0f930f] hover:bg-[#0d7d0d] px-6 py-3 rounded-lg font-bold text-white transition-colors">
             Tambah User
           </button>
         </form>
@@ -317,11 +317,11 @@
 
       <!-- Daftar User -->
       <div class="content-card">
-        <h3 class="mb-6 font-bold text-brown-dark text-xl">Daftar User</h3>
+        <h3 class="mb-6 font-bold text-[#4a3219] text-xl">Daftar User</h3>
         <div class="overflow-x-auto">
           <table class="w-full">
             <thead>
-              <tr class="bg-brown-dark text-white">
+              <tr class="bg-[#4a3219] text-white">
                 <th class="px-4 py-3 font-bold text-left">ID</th>
                 <th class="px-4 py-3 font-bold text-left">Email</th>
                 <th class="px-4 py-3 font-bold text-left">Nama</th>
@@ -340,7 +340,7 @@
     <!-- Tab: QRIS -->
     <div id="tab-qris" class="tab-content">
       <div class="content-card">
-        <h3 class="mb-4 font-bold text-brown-dark text-xl">Upload QR Code QRIS</h3>
+        <h3 class="mb-4 font-bold text-[#4a3219] text-xl">Upload QR Code QRIS</h3>
         <p class="mb-6 text-gray-600">Upload QR Code statis untuk pembayaran QRIS. Pelanggan akan scan QR ini saat memilih metode pembayaran QRIS.</p>
 
         <div id="current-qris" class="mb-6">
@@ -358,7 +358,7 @@
             <small class="text-gray-500">Format: JPG, PNG, WEBP (Max 5MB)</small>
           </div>
           <button type="submit"
-            class="bg-green-600 hover:bg-green-700 px-6 py-3 rounded-lg font-bold text-white transition-colors">
+            class="bg-[#0f930f] hover:bg-[#0d7d0d] px-6 py-3 rounded-lg font-bold text-white transition-colors">
             Upload QR Code
           </button>
         </form>
@@ -370,9 +370,9 @@
       <!-- Laporan Harian Card -->
       <div class="mb-8 content-card">
         <div class="flex justify-between items-center mb-6">
-          <h3 class="font-bold text-green-600 text-2xl">Laporan Harian</h3>
+          <h3 class="font-bold text-[#0f930f] text-2xl">Laporan Harian</h3>
           <button type="button" onclick="exportToPDF()"
-            class="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 shadow-md px-6 py-3 rounded-lg font-bold text-white transition-colors">
+            class="flex items-center gap-2 bg-[#ffd733] hover:bg-[#f0c820] shadow-md px-6 py-3 rounded-lg font-bold text-[#4a3219] transition-colors">
             <span>📄</span>
             <span>Cetak PDF</span>
           </button>
@@ -401,13 +401,13 @@
       <!-- Charts -->
       <div class="gap-6 grid grid-cols-1 lg:grid-cols-2">
         <div class="bg-white shadow-md p-6 border-2 border-gray-300 rounded-xl">
-          <h3 class="mb-6 font-bold text-green-600 text-xl">Grafik Penjualan Harian</h3>
+          <h3 class="mb-6 font-bold text-[#0f930f] text-xl">Grafik Penjualan Harian</h3>
           <div class="bg-gray-50 p-4 rounded-lg">
             <canvas id="salesChart" class="chart-container"></canvas>
           </div>
         </div>
         <div class="bg-white shadow-md p-6 border-2 border-gray-300 rounded-xl">
-          <h3 class="mb-6 font-bold text-green-600 text-xl">Grafik Menu Terlaris</h3>
+          <h3 class="mb-6 font-bold text-[#0f930f] text-xl">Grafik Menu Terlaris</h3>
           <div class="bg-gray-50 p-4 rounded-lg">
             <canvas id="menuChart" class="chart-container"></canvas>
           </div>
@@ -527,6 +527,8 @@
     document.getElementById('menuForm').addEventListener('submit', async (e) => {
       e.preventDefault();
 
+      console.log('=== FORM SUBMIT START ===');
+
       const formData = new FormData();
       formData.append('name', document.getElementById('menuName').value);
       formData.append('description', document.getElementById('menuDescription').value);
@@ -539,14 +541,29 @@
         formData.append('subcategory', subcategory);
       }
 
+      console.log('croppedBlob:', croppedBlob);
+      console.log('menuImage input:', document.getElementById('menuImage'));
+      console.log('menuImage files:', document.getElementById('menuImage').files);
+      console.log('menuImage files[0]:', document.getElementById('menuImage').files[0]);
+
       // Use cropped image if available, otherwise use original file
       if (croppedBlob) {
+        console.log('✅ Using cropped blob');
         formData.append('image', croppedBlob, 'menu-image.webp');
       } else {
         const imageFile = document.getElementById('menuImage').files[0];
         if (imageFile) {
+          console.log('✅ Using original file:', imageFile.name);
           formData.append('image', imageFile);
+        } else {
+          console.log('⚠️ No image file selected');
         }
+      }
+
+      // Debug: Log FormData contents
+      console.log('FormData entries:');
+      for (let pair of formData.entries()) {
+        console.log(pair[0] + ':', pair[1]);
       }
 
       try {
@@ -569,6 +586,7 @@
           showCustomAlert(result.message, 'error');
         }
       } catch (error) {
+        console.error('Error submitting form:', error);
         showCustomAlert('Gagal menambahkan menu', 'error');
       }
     });
@@ -632,6 +650,7 @@
           </td>
           <td class="px-4 py-3">
             <button class="mr-2 btn-toggle" onclick="toggleMenuAvailability(${menu.id})">Toggle</button>
+            <button class="bg-blue-600 hover:bg-blue-700 mr-2 px-4 py-2 rounded-md font-semibold text-white text-sm transition-colors" onclick="editMenu(${menu.id})">Edit</button>
             <button class="btn-delete" onclick="deleteMenu(${menu.id})">Hapus</button>
           </td>
         `;
@@ -708,6 +727,156 @@
         }
       });
     }
+
+    // Edit Menu Functions
+    let editCroppedBlob = null;
+
+    async function editMenu(menuId) {
+      try {
+        // Fetch menu details
+        const response = await apiRequest(`${API_ENDPOINTS.ADMIN_MENUS}/${menuId}`);
+        const result = await response.json();
+
+        if (result.success) {
+          const menu = result.data;
+          
+          // Populate form
+          document.getElementById('editMenuId').value = menu.id;
+          document.getElementById('editMenuName').value = menu.name;
+          document.getElementById('editMenuDescription').value = menu.description;
+          document.getElementById('editMenuPrice').value = menu.price;
+          document.getElementById('editMenuCategory').value = menu.category;
+          
+          // Handle subcategory
+          if (menu.category === 'Minuman') {
+            document.getElementById('editSubcategoryContainer').classList.remove('hidden');
+            document.getElementById('editMenuSubcategory').value = menu.subcategory || '';
+          } else {
+            document.getElementById('editSubcategoryContainer').classList.add('hidden');
+          }
+          
+          // Show current image if exists
+          if (menu.image_url) {
+            document.getElementById('currentMenuImage').src = `${STATIC_BASE_URL}${menu.image_url}`;
+            document.getElementById('currentImagePreview').classList.remove('hidden');
+          } else {
+            document.getElementById('currentImagePreview').classList.add('hidden');
+          }
+          
+          // Reset new image preview
+          document.getElementById('editImagePreview').classList.add('hidden');
+          editCroppedBlob = null;
+          
+          // Show modal
+          document.getElementById('editMenuModal').classList.remove('hidden');
+        }
+      } catch (error) {
+        showCustomAlert('Gagal memuat data menu', 'error');
+      }
+    }
+
+    function closeEditModal() {
+      document.getElementById('editMenuModal').classList.add('hidden');
+      document.getElementById('editMenuForm').reset();
+      editCroppedBlob = null;
+    }
+
+    // Handle edit category change
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('editMenuCategory').addEventListener('change', function() {
+        const subcategoryContainer = document.getElementById('editSubcategoryContainer');
+        if (this.value === 'Minuman') {
+          subcategoryContainer.classList.remove('hidden');
+        } else {
+          subcategoryContainer.classList.add('hidden');
+          document.getElementById('editMenuSubcategory').value = '';
+        }
+      });
+
+      // Handle edit image change (with cropper)
+      document.getElementById('editMenuImage').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        // Show cropper modal for edit image
+        const reader = new FileReader();
+        reader.onload = function(event) {
+          document.getElementById('cropperImage').src = event.target.result;
+          document.getElementById('cropperModal').classList.remove('hidden');
+
+          if (cropper) {
+            cropper.destroy();
+          }
+
+          cropper = new Cropper(document.getElementById('cropperImage'), {
+            aspectRatio: 4 / 3,
+            viewMode: 1,
+            dragMode: 'move',
+            autoCropArea: 1,
+            restore: false,
+            guides: true,
+            center: true,
+            highlight: false,
+            cropBoxMovable: true,
+            cropBoxResizable: true,
+            toggleDragModeOnDblclick: false,
+            minContainerWidth: 200,
+            minContainerHeight: 150
+          });
+        };
+        reader.readAsDataURL(file);
+      });
+
+      // Handle edit form submit
+      document.getElementById('editMenuForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const menuId = document.getElementById('editMenuId').value;
+        const formData = new FormData();
+        formData.append('name', document.getElementById('editMenuName').value);
+        formData.append('description', document.getElementById('editMenuDescription').value);
+        formData.append('price', document.getElementById('editMenuPrice').value);
+        formData.append('category', document.getElementById('editMenuCategory').value);
+        
+        const subcategory = document.getElementById('editMenuSubcategory').value;
+        if (subcategory) {
+          formData.append('subcategory', subcategory);
+        }
+
+        // Add image if new one was selected
+        if (editCroppedBlob) {
+          formData.append('image', editCroppedBlob, 'menu-image.webp');
+        } else if (croppedBlob) {
+          // If user cropped image from cropper modal
+          formData.append('image', croppedBlob, 'menu-image.webp');
+        } else {
+          const imageFile = document.getElementById('editMenuImage').files[0];
+          if (imageFile) {
+            formData.append('image', imageFile);
+          }
+        }
+
+        try {
+          const response = await apiRequest(`${API_ENDPOINTS.ADMIN_MENUS}/${menuId}`, {
+            method: 'PUT',
+            body: formData
+          });
+
+          const result = await response.json();
+
+          if (result.success) {
+            showCustomAlert('Menu berhasil diupdate', 'success');
+            closeEditModal();
+            loadDashboardStats();
+            loadMenus();
+          } else {
+            showCustomAlert(result.message, 'error');
+          }
+        } catch (error) {
+          showCustomAlert('Gagal mengupdate menu', 'error');
+        }
+      });
+    });
 
     // User Management
     document.getElementById('userForm').addEventListener('submit', async (e) => {
@@ -1103,6 +1272,93 @@
     loadMenus();
   </script>
 
+  <!-- Edit Menu Modal -->
+  <div id="editMenuModal" class="hidden z-50 fixed inset-0 flex justify-center items-center bg-black bg-opacity-75 p-4">
+    <div class="bg-white shadow-2xl p-6 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-auto">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="font-bold text-brown-dark text-xl">✏️ Edit Menu</h3>
+        <button type="button" onclick="closeEditModal()" class="hover:bg-gray-100 p-2 rounded-full text-gray-500 text-2xl transition-colors">&times;</button>
+      </div>
+
+      <form id="editMenuForm" class="space-y-4">
+        <input type="hidden" id="editMenuId">
+        
+        <div>
+          <label class="block mb-2 font-semibold text-gray-700 text-sm">Nama Menu</label>
+          <input type="text" id="editMenuName" required
+            class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 w-full">
+        </div>
+
+        <div>
+          <label class="block mb-2 font-semibold text-gray-700 text-sm">Deskripsi</label>
+          <textarea id="editMenuDescription" rows="3" required
+            class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 w-full"></textarea>
+        </div>
+
+        <div>
+          <label class="block mb-2 font-semibold text-gray-700 text-sm">Harga (Rp)</label>
+          <input type="number" id="editMenuPrice" required min="0"
+            class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 w-full">
+        </div>
+
+        <div>
+          <label class="block mb-2 font-semibold text-gray-700 text-sm">Kategori</label>
+          <select id="editMenuCategory" required
+            class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 w-full">
+            <option value="">Pilih Kategori</option>
+            <option value="Ramen">Ramen</option>
+            <option value="Rice Bowl">Rice Bowl</option>
+            <option value="Snack">Snack</option>
+            <option value="Toast">Toast</option>
+            <option value="Burger">Burger</option>
+            <option value="Minuman">Minuman</option>
+          </select>
+        </div>
+
+        <!-- Subcategory for Minuman -->
+        <div id="editSubcategoryContainer" class="hidden">
+          <label class="block mb-2 font-semibold text-gray-700 text-sm">Sub-Kategori Minuman</label>
+          <select id="editMenuSubcategory"
+            class="px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 w-full">
+            <option value="">Pilih Sub-Kategori</option>
+            <option value="Coffee Based">Coffee Based</option>
+            <option value="Milk Based">Milk Based</option>
+            <option value="Tea Based">Tea Based</option>
+            <option value="Fruit Based">Fruit Based</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block mb-2 font-semibold text-gray-700 text-sm">Gambar Menu (Opsional)</label>
+          <input type="file" id="editMenuImage" accept="image/*" style="display: none;">
+          <button type="button" onclick="document.getElementById('editMenuImage').click()"
+            class="bg-blue-50 hover:bg-blue-100 px-4 py-3 border-2 border-blue-300 border-dashed rounded-lg w-full font-semibold text-blue-600 transition-colors">
+            📷 Ubah Gambar (Opsional)
+          </button>
+          <div id="editImagePreview" class="hidden mt-3">
+            <img id="editPreviewImg" src="" alt="Preview gambar menu" class="mx-auto rounded-lg max-h-48 object-cover">
+            <p class="mt-2 text-gray-600 text-sm text-center">✅ Gambar baru siap diupload</p>
+          </div>
+          <div id="currentImagePreview" class="mt-3">
+            <p class="mb-2 text-gray-600 text-sm">Gambar saat ini:</p>
+            <img id="currentMenuImage" src="" alt="Gambar menu saat ini" class="mx-auto rounded-lg max-h-48 object-cover">
+          </div>
+        </div>
+
+        <div class="flex gap-3 pt-4">
+          <button type="button" onclick="closeEditModal()"
+            class="flex-1 bg-gray-200 hover:bg-gray-300 px-6 py-3 rounded-lg font-bold text-gray-700 transition-colors">
+            Batal
+          </button>
+          <button type="submit"
+            class="flex-1 bg-green-600 hover:bg-green-700 px-6 py-3 rounded-lg font-bold text-white transition-colors">
+            💾 Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Image Cropper Modal -->
   <div id="cropperModal" class="hidden z-50 fixed inset-0 flex justify-center items-center bg-black bg-opacity-75 p-4">
     <div class="bg-white shadow-2xl p-6 rounded-2xl w-full max-w-3xl max-h-[90vh] overflow-auto">
@@ -1195,7 +1451,8 @@
       }
       // Reset file input
       document.getElementById('menuImage').value = '';
-      croppedBlob = null;
+      // JANGAN reset croppedBlob di sini, biar tetap ada sampai form di-submit
+      // croppedBlob akan di-reset setelah form berhasil di-submit
     }
 
     function cropAndSave() {
@@ -1212,12 +1469,28 @@
 
       // Convert canvas to blob (high quality)
       canvas.toBlob(function(blob) {
-        croppedBlob = blob;
+        // Check if we're in edit mode
+        const editModal = document.getElementById('editMenuModal');
+        const isEditMode = !editModal.classList.contains('hidden');
 
-        // Show preview
-        const previewImg = document.getElementById('previewImg');
-        previewImg.src = canvas.toDataURL('image/webp', 0.95);
-        document.getElementById('imagePreview').classList.remove('hidden');
+        if (isEditMode) {
+          // Save to edit cropped blob
+          editCroppedBlob = blob;
+          
+          // Show preview in edit modal
+          const previewImg = document.getElementById('editPreviewImg');
+          previewImg.src = canvas.toDataURL('image/webp', 0.95);
+          document.getElementById('editImagePreview').classList.remove('hidden');
+          document.getElementById('currentImagePreview').classList.add('hidden');
+        } else {
+          // Save to create cropped blob
+          croppedBlob = blob;
+
+          // Show preview in create form
+          const previewImg = document.getElementById('previewImg');
+          previewImg.src = canvas.toDataURL('image/webp', 0.95);
+          document.getElementById('imagePreview').classList.remove('hidden');
+        }
 
         // Close modal
         closeCropperModal();

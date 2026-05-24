@@ -4,10 +4,15 @@ const { success, error } = require('../utils/response');
 class OrderController {
   async createOrder(req, res) {
     try {
-      const { table_number, items, payment_method } = req.body;
+      const { table_number, items, payment_method, customer_location, customer_latitude, customer_longitude } = req.body;
 
       if (!table_number || !items || !Array.isArray(items) || items.length === 0) {
         return error(res, 'Nomor meja dan items harus diisi', 400);
+      }
+
+      // Validasi lokasi pelanggan - WAJIB untuk mencegah fake order
+      if (!customer_location || !customer_latitude || !customer_longitude) {
+        return error(res, 'Lokasi pelanggan harus diaktifkan untuk melakukan pemesanan', 400);
       }
 
       const validPaymentMethods = ['cash', 'qris'];
@@ -19,7 +24,14 @@ class OrderController {
         }
       }
 
-      const order = await orderService.createOrder(table_number, items, paymentMethod);
+      const order = await orderService.createOrder(
+        table_number, 
+        items, 
+        paymentMethod,
+        customer_location,
+        customer_latitude,
+        customer_longitude
+      );
       return success(res, order, 'Pesanan berhasil dibuat', 201);
     } catch (err) {
       return error(res, err.message, 500);

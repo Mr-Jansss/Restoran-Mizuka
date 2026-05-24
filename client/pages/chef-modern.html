@@ -206,6 +206,28 @@
           });
           itemsHtml += '</ul>';
           
+          // Format location display
+          let locationHtml = '';
+          if (order.customer_location) {
+            const shortLocation = order.customer_location.length > 80 
+              ? order.customer_location.substring(0, 80) + '...' 
+              : order.customer_location;
+            
+            const mapsUrl = order.customer_latitude && order.customer_longitude 
+              ? `https://www.google.com/maps?q=${order.customer_latitude},${order.customer_longitude}`
+              : null;
+            
+            locationHtml = `
+              <div class="bg-blue-50 p-3 border border-blue-200 rounded-xl">
+                <p class="mb-1 font-outfit font-bold text-sm">
+                  <span class="text-[#2E1A11]/60">📍 Lokasi Pelanggan:</span>
+                </p>
+                <p class="mb-2 text-[#2E1A11]/80 text-xs">${shortLocation}</p>
+                ${mapsUrl ? `<a href="${mapsUrl}" target="_blank" class="inline-block bg-blue-600 hover:bg-blue-700 px-3 py-1.5 rounded-lg font-bold text-white text-xs transition-colors">Buka di Maps</a>` : ''}
+              </div>
+            `;
+          }
+          
           const content = `
             <div class="space-y-4">
               <div class="bg-[#FAF5EE] shadow-inner mb-4 p-4 border-[#DDAF26] border-2 rounded-2xl text-center">
@@ -213,6 +235,7 @@
                 <h2 class="font-outfit font-extrabold text-[#DDAF26] text-4xl uppercase tracking-wider">${order.order_token}</h2>
               </div>
               <p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Nomor Meja:</span> <span class="font-black text-[#16A34A] text-xl">${order.table_number}</span></p>
+              ${locationHtml}
               <p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Status:</span> <span class="bg-[#16A34A] px-3 py-1 rounded-full text-white text-xs uppercase">${getStatusText(order.status)}</span></p>
               <p class="font-outfit font-bold text-sm"><span class="text-[#2E1A11]/60">Waktu:</span> ${formatDate(order.created_at)}</p>
               <h4 class="mt-4 pb-2 border-[#DDAF26] border-b-2 font-outfit font-black text-[#4A2C1B] text-base uppercase tracking-wide">Item Pesanan:</h4>

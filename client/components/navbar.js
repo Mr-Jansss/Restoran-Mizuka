@@ -18,13 +18,13 @@ function createNavbar(title, menuItems = [], showLogo = true) {
   if (showLogo) {
     const logoLink = document.createElement('a');
     logoLink.href = '../pages/login.html';
-    logoLink.className = 'group flex items-center justify-center p-1 bg-white rounded-full border border-[#4A2C1B]/15 shadow-sm hover:shadow-md transition-all duration-300 hover:scale-105';
+    logoLink.className = 'group flex items-center justify-center transition-all duration-300 hover:scale-105';
     logoLink.title = 'Staff Login';
     
     const logo = document.createElement('img');
     logo.src = '../assets/img/logo-toko.png';
     logo.alt = 'Restoran Mizuka';
-    logo.className = 'h-11 w-11 rounded-full object-cover';
+    logo.className = 'h-11 w-11 object-contain';
     
     // Add a fallback in case image doesn't exist
     logo.onerror = () => {
