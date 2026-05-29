@@ -231,7 +231,6 @@
               <option value="Tea">Tea</option>
               <option value="Yakult">Yakult</option>
               <option value="Boba">Boba</option>
-              <option value="Squash">Squash</option>
             </select>
           </div>
           <div>
@@ -265,6 +264,8 @@
                 <th class="px-4 py-3 font-bold text-left">Kategori</th>
                 <th class="px-4 py-3 font-bold text-left">Harga</th>
                 <th class="px-4 py-3 font-bold text-left">Status</th>
+                <th class="px-4 py-3 font-bold text-center">🔥 Best</th>
+                <th class="px-4 py-3 font-bold text-center">✨ New</th>
                 <th class="px-4 py-3 font-bold text-left">Aksi</th>
               </tr>
             </thead>
@@ -624,7 +625,7 @@
       }
 
       if (menus.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="6" class="py-4 text-gray-500 text-center">Belum ada menu</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="8" class="py-4 text-gray-500 text-center">Belum ada menu</td></tr>';
         return;
       }
 
@@ -647,6 +648,20 @@
             <span class="${menu.is_available ? 'badge-available' : 'badge-unavailable'}">
               ${menu.is_available ? 'Tersedia' : 'Tidak Tersedia'}
             </span>
+          </td>
+          <td class="px-4 py-3 text-center">
+            <input type="checkbox" 
+              ${menu.is_best_seller ? 'checked' : ''} 
+              onchange="toggleBestSeller(${menu.id})"
+              class="bg-gray-100 border-gray-300 rounded focus:ring-orange-500 w-5 h-5 text-orange-600 cursor-pointer"
+              title="Tandai sebagai Best Seller">
+          </td>
+          <td class="px-4 py-3 text-center">
+            <input type="checkbox" 
+              ${menu.is_new ? 'checked' : ''} 
+              onchange="toggleNewMenu(${menu.id})"
+              class="bg-gray-100 border-gray-300 rounded focus:ring-green-500 w-5 h-5 text-green-600 cursor-pointer"
+              title="Tandai sebagai Menu Baru">
           </td>
           <td class="px-4 py-3">
             <button class="mr-2 btn-toggle" onclick="toggleMenuAvailability(${menu.id})">Toggle</button>
@@ -673,6 +688,42 @@
         }
       } catch (error) {
         showCustomAlert('Gagal mengubah status menu', 'error');
+      }
+    }
+
+    async function toggleBestSeller(menuId) {
+      try {
+        const response = await apiRequest(`${API_ENDPOINTS.ADMIN_MENUS}/${menuId}/toggle-bestseller`, {
+          method: 'PATCH'
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          showCustomAlert('Status best seller berhasil diubah', 'success');
+          loadMenus();
+        }
+      } catch (error) {
+        showCustomAlert('Gagal mengubah status best seller', 'error');
+        loadMenus(); // Reload to revert checkbox
+      }
+    }
+
+    async function toggleNewMenu(menuId) {
+      try {
+        const response = await apiRequest(`${API_ENDPOINTS.ADMIN_MENUS}/${menuId}/toggle-new`, {
+          method: 'PATCH'
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+          showCustomAlert('Status menu baru berhasil diubah', 'success');
+          loadMenus();
+        }
+      } catch (error) {
+        showCustomAlert('Gagal mengubah status menu baru', 'error');
+        loadMenus(); // Reload to revert checkbox
       }
     }
 

@@ -234,6 +234,27 @@
           ? `${menu.category} - ${menu.subcategory}` 
           : menu.category;
         
+        // Badge HTML for Best Seller and New
+        let badgesHtml = '';
+        if (menu.is_best_seller) {
+          badgesHtml += `
+            <div class="top-4 right-4 absolute">
+              <span class="flex items-center gap-1 bg-gradient-to-r from-orange-500 to-red-500 shadow-lg px-3 py-1.5 rounded-full font-extrabold text-[9px] text-white uppercase tracking-widest">
+                🔥 Best Seller
+              </span>
+            </div>
+          `;
+        }
+        if (menu.is_new) {
+          badgesHtml += `
+            <div class="absolute ${menu.is_best_seller ? 'top-14' : 'top-4'} right-4">
+              <span class="flex items-center gap-1 bg-gradient-to-r from-green-500 to-emerald-500 shadow-lg px-3 py-1.5 rounded-full font-extrabold text-[9px] text-white uppercase tracking-widest">
+                ✨ New
+              </span>
+            </div>
+          `;
+        }
+        
         // Match seed/DB price presentation details dynamically
         card.innerHTML = `
           <div class="relative flex-shrink-0 bg-gray-100 menu-image-container">
@@ -248,6 +269,7 @@
                 ${categoryDisplay}
               </span>
             </div>
+            ${badgesHtml}
           </div>
           <div class="flex flex-col flex-grow p-5">
             <h3 class="mb-2 font-outfit font-extrabold text-[#2E1A11] text-base uppercase tracking-wide">

@@ -5,21 +5,21 @@ const path = require('path');
 class MenuService {
   async getAllMenus() {
     const [menus] = await db.query(
-      'SELECT id, name, description, price, category, subcategory, image_url, is_available, created_at FROM menus ORDER BY category, subcategory, name'
+      'SELECT id, name, description, price, category, subcategory, image_url, is_available, is_best_seller, is_new, created_at FROM menus ORDER BY category, subcategory, name'
     );
     return menus;
   }
 
   async getAvailableMenus() {
     const [menus] = await db.query(
-      'SELECT id, name, description, price, category, subcategory, image_url FROM menus WHERE is_available = 1 ORDER BY category, subcategory, name'
+      'SELECT id, name, description, price, category, subcategory, image_url, is_best_seller, is_new FROM menus WHERE is_available = 1 ORDER BY is_best_seller DESC, is_new DESC, category, subcategory, name'
     );
     return menus;
   }
 
   async getMenuById(menuId) {
     const [menus] = await db.query(
-      'SELECT id, name, description, price, category, subcategory, image_url, is_available FROM menus WHERE id = ?',
+      'SELECT id, name, description, price, category, subcategory, image_url, is_available, is_best_seller, is_new FROM menus WHERE id = ?',
       [menuId]
     );
     return menus[0] || null;
@@ -46,6 +46,22 @@ class MenuService {
     params.push(menuId);
 
     const [result] = await db.query(query, params);
+    return result.affectedRows > 0;
+  }
+
+  async toggleBestSeller(menuId) {
+    const [result] = await db.query(
+      'UPDATE menus SET is_best_seller = NOT is_best_seller WHERE id = ?',
+      [menuId]
+    );
+    return result.affectedRows > 0;
+  }
+
+  async toggleNewMenu(menuId) {
+    const [result] = await db.query(
+      'UPDATE menus SET is_new = NOT is_new WHERE id = ?',
+      [menuId]
+    );
     return result.affectedRows > 0;
   }
 

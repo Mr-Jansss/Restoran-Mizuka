@@ -115,6 +115,36 @@ class MenuController {
       return error(res, err.message, 500);
     }
   }
+
+  async toggleBestSeller(req, res) {
+    try {
+      const { id } = req.params;
+      const updated = await menuService.toggleBestSeller(id);
+
+      if (!updated) {
+        return error(res, 'Menu tidak ditemukan', 404);
+      }
+
+      return success(res, null, 'Status best seller berhasil diubah');
+    } catch (err) {
+      return error(res, err.message, 500);
+    }
+  }
+
+  async toggleNewMenu(req, res) {
+    try {
+      const { id } = req.params;
+      const updated = await menuService.toggleNewMenu(id);
+
+      if (!updated) {
+        return error(res, 'Menu tidak ditemukan', 404);
+      }
+
+      return success(res, null, 'Status menu baru berhasil diubah');
+    } catch (err) {
+      return error(res, err.message, 500);
+    }
+  }
 }
 
 module.exports = new MenuController();

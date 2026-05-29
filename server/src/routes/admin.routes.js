@@ -21,6 +21,8 @@ router.post('/menus', uploadSingle('image'), menuController.createMenu);
 router.put('/menus/:id', uploadSingle('image'), menuController.updateMenu);
 router.delete('/menus/:id', menuController.deleteMenu);
 router.patch('/menus/:id/toggle', menuController.toggleAvailability);
+router.patch('/menus/:id/toggle-bestseller', menuController.toggleBestSeller);
+router.patch('/menus/:id/toggle-new', menuController.toggleNewMenu);
 
 // User management
 router.get('/users', authController.getAllUsers);
